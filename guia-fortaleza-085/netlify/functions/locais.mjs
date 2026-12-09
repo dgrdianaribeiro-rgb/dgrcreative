@@ -1,5 +1,6 @@
 import { getStore } from "@netlify/blobs";
 import SEED from "../lib/seed.mjs";
+import EXTRAS from "../lib/extras.mjs";
 
 // Cada local fica numa chave própria ("locais/<id>"), assim duas pessoas
 // editando lugares diferentes ao mesmo tempo não apagam o trabalho uma da outra.
@@ -55,6 +56,7 @@ function clean(b) {
     precoMax,
     dias,
     paraConhecer: !!b.paraConhecer,
+    indicacao: !!b.indicacao,
     cafeDaManha: !!b.cafeDaManha,
     favorito: !!b.favorito,
     nota,
@@ -77,6 +79,18 @@ async function listAll(s) {
       );
       ({ blobs } = await s.list({ prefix: PREFIX }));
     }
+  }
+  // Lugares acrescentados depois da lista inicial: gravados uma única vez por lote.
+  for (const lote of EXTRAS) {
+    const { modified } = await s.set("meta/" + lote.marca, new Date().toISOString(), { onlyIfNew: true });
+    if (!modified) continue;
+    await Promise.all(
+      lote.lugares.map((x, i) => {
+        const id = crypto.randomUUID();
+        return s.setJSON(PREFIX + id, { favorito: false, nota: null, anotacao: "", indicacao: false, ...x, id, ordem: lote.ordem + i });
+      })
+    );
+    ({ blobs } = await s.list({ prefix: PREFIX }));
   }
   const items = (await Promise.all(blobs.map((b) => s.get(b.key, { type: "json" })))).filter(Boolean);
   return items.sort((a, b) => a.ordem - b.ordem);
