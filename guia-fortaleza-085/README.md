@@ -19,6 +19,10 @@ Site estático (`public/index.html`) + Netlify Functions + Netlify Blobs.
 - Lugares são comuns; já conheci, favorito, nota, anotação e indicação são de cada uma (`marcas/<nome>/<id>`).
 - Para zerar a senha de alguém: apagar o blob `usuarios/<nome>` no store `durnenes` (a pessoa cria outra no próximo acesso).
 
+## O que serve (comida)
+
+Cada lugar tem `comidas` (sushi, carnes, burger, pizza, massas, regional, mar, asia, mexicana, contemp, petisco, espetinho, cafe, drinks, cerveja, vinho). É um campo comum às contas, validado em `netlify/functions/locais.mjs` (`COMIDAS`) e mostrado como a fileira "Comer:" acima do filtro Para conhecer / Já conheci.
+
 ## Variáveis na Netlify (escopo Functions)
 - `GOOGLE_PLACES_KEY` — chave da Google Places API (New), para fotos, comentários e busca
 

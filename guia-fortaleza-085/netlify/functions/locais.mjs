@@ -29,6 +29,8 @@ const junta = (u, item, marca) => ({ ...item, ...padrao(u, item), ...(marca || {
 // editando lugares diferentes ao mesmo tempo não apagam o trabalho uma da outra.
 const PREFIX = "locais/";
 const CATS = ["trad", "esp", "date", "cafe", "bar", "festa", "praia", "cultura"];
+// O que o lugar serve (sushi, churrasco...). Campo comum a todas as contas.
+const COMIDAS = ["sushi", "carnes", "burger", "pizza", "massas", "regional", "mar", "asia", "mexicana", "contemp", "petisco", "espetinho", "cafe", "drinks", "cerveja", "vinho"];
 
 const store = () => getStore({ name: "durnenes", consistency: "strong" });
 const json = (body, status = 200) =>
@@ -71,6 +73,7 @@ function clean(b) {
   return {
     nome: text(b.nome, 80, true, "o nome"),
     categorias,
+    comidas: Array.isArray(b.comidas) ? [...new Set(b.comidas)].filter((c) => COMIDAS.includes(c)) : [],
     descricao: text(b.descricao, 600, false, "a descrição"),
     bairro: text(b.bairro, 60, true, "o bairro"),
     horario: text(b.horario, 200, false, "o horário"),
