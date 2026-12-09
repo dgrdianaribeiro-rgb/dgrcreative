@@ -483,4 +483,26 @@ export default [
       "orbita blue": { addCategorias: ["festa"] },
     },
   },
+  {
+    marca: "extras-2026-12-09-d",
+    ordem: 2026120990,
+    lugares: [
+      {
+        nome: "Depot Medieval", categorias: ["esp", "date", "bar"],
+        descricao: "Bar e restaurante com tema medieval, decoração caprichada e clima aconchegante. Pizza rústica, tamboril, carne de sol; de sobremesa, bolos de chocolate, queijada e pizza de Nutella.",
+        bairro: "Cidade dos Funcionários", horario: "Ter–Dom a partir das 18h", happyHour: null, precoMin: null, precoMax: null, dias: [0, 2, 3, 4, 5, 6],
+        paraConhecer: true, cafeDaManha: false, anotacao: "",
+        observacao: "Rua Walter de Castro, 374 (perto da Av. Oliveira Paiva). Escreve-se DEPOT. Fecha segunda; horário varia entre fontes.",
+        buscaGoogle: "Depot Medieval, Fortaleza",
+      },
+      {
+        nome: "Villa Roots Bar", categorias: ["bar"],
+        descricao: "Bar tranquilo com sinuca, cerveja gelada e música boa.",
+        bairro: "Parquelândia", horario: "", happyHour: null, precoMin: null, precoMax: null, dias: null,
+        paraConhecer: true, cafeDaManha: false, anotacao: "",
+        observacao: "Rua Professor Castelo Branco, 201. Se o Roots que você quis dizer for o Espetinho Roots (Joaquim Távora), me avise.",
+        buscaGoogle: "Villa Roots Bar, Parquelândia",
+      },
+    ],
+  },
 ];

@@ -80,6 +80,14 @@ svg.i{width:20px;height:20px;flex:none}
 .brand svg{width:40px;height:40px}
 .userb{order:2;margin-left:auto;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:var(--onred);font-weight:700;font-size:14.5px}
 .kpis{order:3}
+.hbtn2{order:2;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hbtn2 .userb{margin:0}
+#caixaN:not(:empty){margin-left:6px;background:var(--onred);color:var(--red);border-radius:99px;padding:1px 8px;font-size:12.5px}
+.sug{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface);display:flex;flex-direction:column;gap:6px}
+.sug h4{margin:0;font-size:17px}
+.sug small{color:var(--soft)}
+.sug .row{display:flex;gap:8px;flex-wrap:wrap}
+.sug .row .btn{min-height:40px;font-size:14px;flex:1 1 120px}
 .who{display:flex;gap:10px}
 .who label{flex:1}
 .who input{position:absolute;opacity:0;pointer-events:none}
@@ -105,7 +113,7 @@ svg.i{width:20px;height:20px;flex:none}
       <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 80a38 38 0 0 1 76 0"/><circle cx="60" cy="37" r="5"/><path d="M12 86h96M28 95h64"/></svg>
       <div><h1 class="disp">Guia Fortaleza 085</h1><p>Restaurantes, cafés, bares e passeios</p></div>
     </div>
-    <button class="userb rp" id="userBtn" hidden aria-label="Minha conta"></button>
+    <div class="hbtn2"><button class="userb rp" id="sugBtn" hidden>💡 Indicar um lugar</button><button class="userb rp" id="caixaBtn" hidden>📬 Indicações recebidas<span id="caixaN"></span></button><button class="userb rp" id="userBtn" hidden aria-label="Minha conta"></button></div>
     <div class="kpis" id="kpis"></div>
   </div>
 </header>
@@ -138,7 +146,7 @@ svg.i{width:20px;height:20px;flex:none}
 .seg button small{font-weight:500;font-size:12px;opacity:.8}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 </style>
-<div class="guestbar">Você está como visitante: só a lista de lugares. Para marcar e anotar, entre como Diana ou Ester.</div>
+<div class="guestbar">Você está como visitante: só a lista de lugares. Tem um lugar bom pra indicar? Toque em 💡 Indicar um lugar.</div>
 <div class="sticky">
   <div class="wrap">
     <div class="searchrow">
@@ -430,6 +438,28 @@ a.rhead{color:inherit;text-decoration:none}
   </form>
 </dialog>
 
+<dialog id="dSug" aria-labelledby="sugTitle">
+  <form class="sheet" id="sugForm" novalidate>
+    <header><h3 class="disp" id="sugTitle">Indicar um lugar</h3><button type="button" class="ib rp" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="body">
+      <div class="err" id="sugErr" hidden></div>
+      <p class="hint" style="margin:0">Conhece um lugar bom que não está no guia? Manda pra Diana.</p>
+      <label class="f"><span>Nome do lugar</span><input type="text" id="sgNome" maxlength="80" autocomplete="off"></label>
+      <label class="f"><span>Bairro (se souber)</span><input type="text" id="sgBairro" maxlength="60" autocomplete="off"></label>
+      <label class="f"><span>Por que vale a pena?</span><textarea id="sgPorque" maxlength="500" placeholder="O que tem de bom, o que pedir, qual a vibe"></textarea></label>
+      <label class="f"><span>Seu nome</span><input type="text" id="sgQuem" maxlength="40" autocomplete="name"></label>
+    </div>
+    <footer><button type="button" class="btn rp" data-close>Cancelar</button><button type="submit" class="btn pri rp" id="sgOk">Enviar indicação</button></footer>
+  </form>
+</dialog>
+
+<dialog id="dCaixa" aria-labelledby="caixaTitle">
+  <div class="sheet">
+    <header><h3 class="disp" id="caixaTitle">Indicações recebidas</h3><button type="button" class="ib rp" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="body" id="caixaList"></div>
+  </div>
+</dialog>
+
 <dialog id="dConta" aria-labelledby="contaTitle">
   <form class="sheet" id="contaForm" novalidate>
     <header><h3 class="disp" id="contaTitle">Minha conta</h3><button type="button" class="ib rp" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
@@ -529,7 +559,7 @@ async function authInfo(){
   try{const r=await fetch("/api/auth",{cache:"no-store",headers:tok()});const j=await r.json();temSenha=j.temSenha||{};return j.usuario||null}catch(e){return ME}
 }
 const tok=()=>{const t=ls.get(SKEY);return t?{authorization:"Bearer "+t}:{}};
-function setMe(u){ME=u;$("userBtn").hidden=!u;$("userBtn").textContent=u?NOMES[u]+" ▾":"";document.body.classList.toggle("guest",u==="visitante");if(u==="visitante"){if(st.tab==="fav"||st.tab==="ind")st.tab="all";st.status="";st.favOnly=false;st.notaMin=0}}
+function setMe(u){ME=u;$("userBtn").hidden=!u;$("sugBtn").hidden=!u||u==="diana";$("caixaBtn").hidden=u!=="diana";if(u==="diana")loadCaixa();$("userBtn").textContent=u?NOMES[u]+" ▾":"";document.body.classList.toggle("guest",u==="visitante");if(u==="visitante"){if(st.tab==="fav"||st.tab==="ind")st.tab="all";st.status="";st.favOnly=false;st.notaMin=0}}
 function loginHint(){
   const u=document.querySelector("input[name=who]:checked")?.value;
   const nova=u&&!temSenha[u];
@@ -614,6 +644,39 @@ async function apiFetch(url,opts={}){
   return null;
 }
 const authFetch=apiFetch;
+/* ---------- caixa de indicações ---------- */
+let CAIXA=[];
+const fmtData=d=>{try{return new Date(d).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})}catch(e){return ""}};
+async function loadCaixa(){
+  if(ME!=="diana")return;
+  try{const r=await apiFetch("/api/sugestoes");if(!r||!r.ok)return;CAIXA=await r.json()}catch(e){return}
+  $("caixaN").textContent=CAIXA.length||"";paintCaixa();
+}
+function paintCaixa(){
+  $("caixaList").innerHTML=CAIXA.length?CAIXA.map(x=>`<div class="sug"><h4>${esc(x.nome)}</h4><small>${esc(x.quem)} · ${fmtData(x.data)}${x.bairro?" · "+esc(x.bairro):""}</small>${x.porque?`<p style="margin:0">${esc(x.porque)}</p>`:""}<div class="row"><button class="btn pri rp" data-aceita="${esc(x.id)}">Pôr nas Indicações</button><button class="btn rp" data-descarta="${esc(x.id)}">Apagar</button></div></div>`).join(""):`<p class="hint" style="margin:0">Nenhuma indicação nova por enquanto. Quem entra no guia (até visitante) pode mandar pelo botão "💡 Indicar um lugar".</p>`;
+}
+$("caixaBtn").addEventListener("click",()=>{paintCaixa();$("dCaixa").showModal();loadCaixa()});
+$("caixaList").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.descarta){CAIXA=CAIXA.filter(x=>x.id!==b.dataset.descarta);$("caixaN").textContent=CAIXA.length||"";paintCaixa();await apiFetch("/api/sugestoes?id="+encodeURIComponent(b.dataset.descarta),{method:"DELETE"});toast("Indicação apagada");return}
+  if(b.dataset.aceita){
+    const x=CAIXA.find(y=>y.id===b.dataset.aceita);if(!x)return;
+    $("dCaixa").close();openForm(null);pendingSug=x.id;
+    $("fNome").value=x.nome;$("fBairro").value=x.bairro||"";$("fBusca").value=x.nome+(x.bairro?", "+x.bairro:"");
+    $("fObs").value=(`Indicado por ${x.quem}`+(x.porque?`: ${x.porque}`:"")).slice(0,400);
+    $("fNovo").checked=true;$("quick").hidden=true;
+  }
+});
+$("sugBtn").addEventListener("click",()=>{["sgNome","sgBairro","sgPorque"].forEach(i=>$(i).value="");if(!$("sgQuem").value&&ME==="ester")$("sgQuem").value="Ester";$("sugErr").hidden=true;$("dSug").showModal();setTimeout(()=>$("sgNome").focus(),40)});
+$("sugForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const err=m=>{$("sugErr").textContent=m;$("sugErr").hidden=false};
+  const body={nome:$("sgNome").value.trim(),bairro:$("sgBairro").value.trim(),porque:$("sgPorque").value.trim(),quem:$("sgQuem").value.trim()};
+  if(!body.nome)return err("Diga o nome do lugar.");
+  $("sgOk").disabled=true;
+  try{const r=await apiFetch("/api/sugestoes",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});if(!r)return;const j=await r.json().catch(()=>({}));if(!r.ok)return err(j.erro||"Não consegui enviar.");$("dSug").close();toast("Indicação enviada. Obrigada!")}
+  catch(e){err(e.message)}finally{$("sgOk").disabled=false}
+});
 async function list(){
   if(LOCAL)return localRead();
   const r=await apiFetch(API);if(!r||!r.ok)throw new Error();return r.json();
@@ -809,7 +872,9 @@ $("dDetail").addEventListener("close",()=>{detailId=null});
 
 /* ---------- formulário ---------- */
 const boxes=sel=>[...document.querySelectorAll(sel+" input")];
+let pendingSug=null;
 function openForm(x){
+  pendingSug=null;
   editing=x||null;$("fTitle").textContent=x?"Editar lugar":"Novo lugar";$("fErr").hidden=true;
   $("fNome").value=x?.nome||"";$("fDesc").value=x?.descricao||"";$("fBairro").value=x?.bairro||"";
   $("fHor").value=x?.horario||"";$("fHH").value=x?.happyHour||"";$("fAnot").value=x?.anotacao||"";$("fObs").value=x?.observacao||"";$("fBusca").value=x?.buscaGoogle||"";
@@ -832,7 +897,7 @@ $("form").addEventListener("submit",async e=>{
     bairro:$("fBairro").value.trim(),horario:$("fHor").value.trim(),happyHour:$("fHH").value.trim()||null,
     precoMin:$("fMin").value.trim()===""?null:parseInt($("fMin").value,10),precoMax:$("fMax").value.trim()===""?null:parseInt($("fMax").value,10),
     dias:$("fSemDias").checked?null:boxes("#fDias").filter(b=>b.checked).map(b=>+b.value),
-    paraConhecer:$("fNovo").checked,cafeDaManha:$("fCM").checked,favorito:$("fFav").checked,nota:nv?+nv:null,anotacao:$("fAnot").value.trim(),observacao:$("fObs").value.trim(),buscaGoogle:$("fBusca").value.trim(),indicacao:editing?!!editing.indicacao:st.tab==="ind"};
+    paraConhecer:$("fNovo").checked,cafeDaManha:$("fCM").checked,favorito:$("fFav").checked,nota:nv?+nv:null,anotacao:$("fAnot").value.trim(),observacao:$("fObs").value.trim(),buscaGoogle:$("fBusca").value.trim(),indicacao:editing?!!editing.indicacao:(st.tab==="ind"||!!pendingSug)};
   if(!body.nome)return err("Preencha o nome.");
   if(!body.categorias.length)return err("Escolha pelo menos uma vibe.");
   if(!body.bairro)return err("Preencha o bairro.");
@@ -843,7 +908,7 @@ $("form").addEventListener("submit",async e=>{
   if(body.dias&&!body.dias.length)body.dias=null;
   if(!editing&&pendingPid)body.googlePlaceId=pendingPid;
   $("fSave").disabled=true;$("fSave").textContent="Salvando...";
-  try{const r=await save(editing?"PUT":"POST",body,editing?.id);if(!r)return;$("dForm").close();chrome();sync();render(!editing);toast(editing?"Lugar atualizado":"Lugar adicionado")}
+  try{const r=await save(editing?"PUT":"POST",body,editing?.id);if(!r)return;$("dForm").close();chrome();sync();render(!editing);toast(editing?"Lugar atualizado":pendingSug?"Foi para as Indicações":"Lugar adicionado");if(!editing&&pendingSug){const id=pendingSug;pendingSug=null;apiFetch("/api/sugestoes?id="+encodeURIComponent(id),{method:"DELETE"}).then(loadCaixa)}}
   catch(x){err(x.message)}
   finally{$("fSave").disabled=false;$("fSave").textContent="Salvar"}
 });

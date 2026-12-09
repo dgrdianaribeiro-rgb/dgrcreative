@@ -15,6 +15,7 @@ Site estático (`public/index.html`) + Netlify Functions + Netlify Blobs.
 - Dois logins: Diana e Ester (`netlify/lib/auth.mjs`). Cada uma cria a senha no primeiro acesso e troca em "Minha conta".
 - `netlify/functions/auth.mjs` (`/api/auth`): entrar, trocar senha, sair. Senhas com scrypt em `usuarios/<nome>`, sessões em `sessoes/`.
 - Visitante: entra sem senha ("Só quero olhar"), vê só a lista de lugares do guia, sem marcas pessoais nem indicações, e não edita.
+- Caixa de indicações: `netlify/functions/sugestoes.mjs` (`/api/sugestoes`). Qualquer pessoa logada manda; só a Diana lê, aproveita (vira Indicação) ou apaga.
 - Lugares são comuns; já conheci, favorito, nota, anotação e indicação são de cada uma (`marcas/<nome>/<id>`).
 - Para zerar a senha de alguém: apagar o blob `usuarios/<nome>` no store `durnenes` (a pessoa cria outra no próximo acesso).
 
