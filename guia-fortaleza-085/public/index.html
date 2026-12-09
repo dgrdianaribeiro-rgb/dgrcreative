@@ -117,6 +117,8 @@ svg.i{width:20px;height:20px;flex:none}
 .cat[aria-pressed=true] small{color:var(--bg);opacity:.75}
 .cat.favc[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--onred)}
 .cat.favc[aria-pressed=true] small{color:var(--onred)}
+.fuib{align-self:flex-start;min-height:40px;padding:0 16px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.fuib[aria-pressed=true]{background:#2f6b4f;border-color:#2f6b4f;color:#fff}
 .seg{display:flex;gap:4px;padding:4px;margin-bottom:12px;background:var(--chip);border-radius:14px}
 .seg button{flex:1 1 auto;min-width:0;white-space:nowrap;padding:0 8px;min-height:40px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:13.5px;color:var(--soft);display:flex;align-items:center;justify-content:center;gap:6px}
 .seg button small{font-weight:500;font-size:12px;opacity:.8}
@@ -563,9 +565,11 @@ function card(x,i){
   ${x.anotacao?`<div class="anot"><b>Anotações:</b> ${esc(x.anotacao)}</div>`:""}
   ${x.observacao?`<div class="obs"><b>Observação:</b> ${esc(x.observacao)}</div>`:""}
   <ul class="meta">${metaOf(x)}</ul>
+  ${fuiBtn(x)}
   <div class="foot">${temPreco(x)?`<span class="price">R$ ${x.precoMin}–${x.precoMax}<small>por pessoa</small></span>`:`<span class="price tbd">Preço a confirmar</span>`}
   <span class="acts">${x.indicacao?`<button class="btn pri rp addg" data-guia="${esc(x.id)}">Pôr no guia</button>`:""}<button class="ib rp" data-edit="${esc(x.id)}" aria-label="Editar ${esc(x.nome)}">${SV.edit}</button><button class="ib rp del" data-del="${esc(x.id)}" aria-label="Excluir ${esc(x.nome)}">${SV.trash}</button></span></div></article>`;
 }
+function fuiBtn(x,cls=""){const on=!x.paraConhecer&&!x.indicacao;return `<button class="fuib rp${cls}" data-fui="${esc(x.id)}" aria-pressed="${on}">${on?"✓ Já conheci":"Já conheci"}</button>`}
 function activeFilters(){return (st.bairro?1:0)+(st.preco?1:0)+(st.dia>=0?1:0)+(st.hh?1:0)+(st.favOnly?1:0)+(st.notaMin?1:0)}
 function render(animate=true){
   if(!loaded)return;
@@ -621,6 +625,7 @@ async function quick(id,patch,msg,fx){
   try{const r=await save("PUT",pick(next),id);if(!r){D=D.map(x=>x.id===id?old:x);refresh();return}toast(msg)}
   catch(e){D=D.map(x=>x.id===id?old:x);refresh();toast(e.message)}
 }
+const toggleFui=x=>(x.paraConhecer||x.indicacao)?quick(x.id,{paraConhecer:false,indicacao:false},"Foi para Já conheci"):quick(x.id,{paraConhecer:true},"Voltou para Para conhecer");
 const toggleFav=x=>quick(x.id,{favorito:!x.favorito},x.favorito?"Saiu dos favoritos":"Adicionado aos favoritos",()=>{if(!x.favorito)document.querySelectorAll(`[data-fav="${CSS.escape(x.id)}"],#dFav`).forEach(burst)});
 const rate=(x,n)=>quick(x.id,{nota:x.nota===n?null:n},x.nota===n?"Nota removida":`Nota ${n} de 5`,()=>document.querySelectorAll(`.star.on[data-id="${CSS.escape(x.id)}"]`).forEach(s=>{s.classList.remove("pop");void s.offsetWidth;s.classList.add("pop")}));
 
@@ -666,6 +671,7 @@ function paintDetail(withHero=true,animate=false){
     ${x.observacao?`<div class="obs"><b>Observação:</b> ${esc(x.observacao)}</div>`:""}
     <ul class="meta">${metaOf(x)}<li>${SV.coin}<span>${temPreco(x)?`R$ ${x.precoMin}–${x.precoMax} por pessoa`:"Preço a confirmar"}</span></li>${tel?`<li>${SV.phone}<span>${esc(tel)}</span></li>`:""}</ul>
     <div class="dacts">${mapa?`<a class="btn pri rp" href="${esc(mapa)}" target="_blank" rel="noopener">${SV.map}Abrir no Google Maps</a>`:""}${site?`<a class="btn rp" href="${esc(site)}" target="_blank" rel="noopener">Site</a>`:""}<button class="btn rp" data-edit="${esc(x.id)}">${SV.edit}Editar</button></div>
+    ${fuiBtn(x)}
     ${gsec}`;
   const gr=$("gRetry");if(gr)gr.onclick=()=>{gcache.delete(x.id);fetchGoogle(x.id)};
 }
@@ -685,6 +691,7 @@ $("dDetail").addEventListener("click",e=>{
   const x=D.find(y=>y.id===detailId);if(!x)return;
   if(t.id==="dFav")toggleFav(x);
   else if(t.dataset.star){rate(x,+t.dataset.star)}
+  else if(t.dataset.fui){toggleFui(x)}
   else if(t.dataset.edit){$("dDetail").close();openForm(x)}
   else if(t.hasAttribute("data-more")){const p=t.previousElementSibling;p.textContent=p.dataset.full;t.remove()}
 });
@@ -845,6 +852,7 @@ $("grid").addEventListener("click",e=>{
     if(t.dataset.edit){const x=find(t.dataset.edit);if(x)openForm(x)}
     else if(t.dataset.del){const x=find(t.dataset.del);if(x)openDel(x)}
     else if(t.dataset.fav){const x=find(t.dataset.fav);if(x)toggleFav(x)}
+    else if(t.dataset.fui){const x=find(t.dataset.fui);if(x)toggleFui(x)}
     else if(t.dataset.guia){const x=find(t.dataset.guia);if(x)quick(x.id,{indicacao:false,paraConhecer:true},"Foi para o guia, em Para conhecer")}
     else if(t.dataset.star){const x=find(t.dataset.id);if(x)rate(x,+t.dataset.star)}
     else if(t.id==="retry")return;
