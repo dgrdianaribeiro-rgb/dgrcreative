@@ -5,7 +5,7 @@ import EXTRAS from "../lib/extras.mjs";
 // Cada local fica numa chave própria ("locais/<id>"), assim duas pessoas
 // editando lugares diferentes ao mesmo tempo não apagam o trabalho uma da outra.
 const PREFIX = "locais/";
-const CATS = ["trad", "esp", "date", "cafe", "bar", "cultura"];
+const CATS = ["trad", "esp", "date", "cafe", "bar", "praia", "cultura"];
 
 const store = () => getStore({ name: "durnenes", consistency: "strong" });
 const json = (body, status = 200) =>
@@ -92,12 +92,14 @@ async function listAll(s) {
         atuais.map(([key, v]) => {
           const p = lote.atualizar[norm(v.nome)];
           if (!p) return null;
-          const novo = { ...v };
-          if ("paraConhecer" in p) novo.paraConhecer = p.paraConhecer;
-          if (p.addCategorias) novo.categorias = [...new Set([...(v.categorias || []), ...p.addCategorias])];
+          if (p.remover) return s.delete(key);
+          const { addCategorias, ...campos } = p;
+          const novo = { ...v, ...campos };
+          if (addCategorias) novo.categorias = [...new Set([...(v.categorias || []), ...addCategorias])];
           return s.setJSON(key, novo);
         })
       );
+      ({ blobs } = await s.list({ prefix: PREFIX }));
       continue;
     }
     await Promise.all(

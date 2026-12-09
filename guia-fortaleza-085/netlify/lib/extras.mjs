@@ -328,4 +328,63 @@ export default [
       },
     ],
   },
+  {
+    // 2026-12-09 (2): indicações em que ela já foi passam para o guia; tira o que não interessa.
+    marca: "indicacoes-revisao-2026-12-09",
+    atualizar: {
+      "le pain le cafe": { indicacao: false, paraConhecer: false },
+      "sia": { indicacao: false, paraConhecer: false },
+      "carneiro do ordones": { indicacao: false, paraConhecer: false, bairro: "Parquelândia", anotacao: "A gente só vai na unidade da Parquelândia." },
+      "ponto da muqueca": { remover: true },
+      "coco bambu beira mar": { remover: true },
+      "barraca terra do sol": { remover: true },
+    },
+  },
+  {
+    marca: "extras-2026-12-09-c",
+    ordem: 2026120970,
+    lugares: [
+      {
+        nome: "Moleskine Gastrobar", categorias: ["bar", "date"],
+        descricao: "Gastrobar com quatro ambientes, considerado o primeiro gastrobar do Nordeste (abriu em 2014). Já foi eleito melhor bar de Fortaleza pela Exame Casual.",
+        bairro: "Meireles", horario: "Todos os dias 17h–1h", happyHour: null, precoMin: null, precoMax: null, dias: [0, 1, 2, 3, 4, 5, 6],
+        paraConhecer: false, cafeDaManha: false, anotacao: "Rua Professor Dias da Rocha, 578. Horário de guia, confirmar.", buscaGoogle: "Moleskine Gastrobar, Meireles",
+      },
+      {
+        nome: "Esttaleiro Parrilla do Mar", categorias: ["esp", "date"],
+        descricao: "Frutos do mar frescos e cozinha mediterrânea na parrilla, ambiente sofisticado e vista bonita. Nota 4,9 no Tripadvisor; costuma ter fila, melhor reservar.",
+        bairro: "Cais do Porto", horario: "", happyHour: null, precoMin: null, precoMax: null, dias: null,
+        paraConhecer: true, cafeDaManha: false, anotacao: "Rua Benedito Macedo, 50. Se o Estaleiro que você quis dizer for outro, me avise.", buscaGoogle: "Esttaleiro Parrilla do Mar",
+      },
+      {
+        nome: "Sunrise Beach Club", categorias: ["praia"],
+        descricao: "Barraca estilo beach club: piscinas, espreguiçadeiras, lounge e bar mais caprichado. Festas temáticas e música ao vivo; cardápio de petiscos e pratos leves.",
+        bairro: "Praia do Futuro", horario: "Sex–Sáb 8h30–18h · Dom 8h30–22h", happyHour: null, precoMin: null, precoMax: null, dias: [0, 5, 6],
+        paraConhecer: true, cafeDaManha: false, anotacao: "Av. Clóvis Arrais Maia, 4987. Um guia estima R$ 180–280 por pessoa com bebida.", buscaGoogle: "Sunrise Beach Club, Praia do Futuro",
+      },
+      {
+        nome: "Arpão Praia Bar", categorias: ["praia"],
+        descricao: "Barraca da Praia do Futuro lembrada pelos caranguejos.",
+        bairro: "Praia do Futuro", horario: "", happyHour: null, precoMin: null, precoMax: null, dias: null,
+        paraConhecer: true, cafeDaManha: false, anotacao: "Av. Zezé Diogo, 6417. Você falou \"Arrau\"; achei que fosse o Arpão. Confira.", buscaGoogle: "Arpão Praia Bar, Praia do Futuro",
+      },
+    ],
+  },
+  {
+    marca: "indicacoes-praia-2026-12-09",
+    ordem: 2026120980,
+    lugares: [
+      ["Crocobeach", "O complexo mais famoso da Praia do Futuro: piscinas para adultos e crianças, parque aquático infantil e música ao vivo.", ""],
+      ["Chico do Caranguejo", "Referência em frutos do mar na Praia do Futuro; caranguejada tradicional na quinta à noite.", "Quinta é noite do caranguejo, vai até meia-noite."],
+      ["Órbita Blue", "Barraca voltada ao público jovem, com música eletrônica.", ""],
+      ["Marulho", "Barraca reconhecida como Patrimônio Cultural; pioneira em \"cozinha ao vivo\".", ""],
+      ["Itapariká", "Barraca mais tranquila, boa para família, com espaço para crianças.", ""],
+      ["Santa Praia", "Barraca mais tranquila, boa para família, com espaço para crianças.", ""],
+      ["Vira Verão", "Barraca tradicional, popular entre moradores e turistas.", ""],
+      ["Atlantidz", "Primeira barraca temática do Brasil, com toboáguas de mais de 7 metros.", ""],
+    ].map(([nome, descricao, anotacao]) => ({
+      nome, categorias: ["praia"], descricao, bairro: "Praia do Futuro", horario: "", happyHour: null, precoMin: null, precoMax: null, dias: null,
+      paraConhecer: true, cafeDaManha: false, indicacao: true, anotacao, buscaGoogle: nome + ", Praia do Futuro",
+    })),
+  },
 ];
