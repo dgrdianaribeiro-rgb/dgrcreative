@@ -1,4 +1,5 @@
 import { getStore } from "@netlify/blobs";
+import { usuarioDe } from "../lib/auth.mjs";
 
 // Busca o lugar no Google (Places API New) e devolve fotos, nota e comentários.
 // Só o place_id fica guardado no banco; fotos e comentários vêm sempre do Google na hora.
@@ -34,6 +35,7 @@ async function findPlaceId(rec, key) {
 }
 
 export default async (req) => {
+  if (!(await usuarioDe(req))) return json({ erro: "Entre com seu nome e senha." }, 401);
   const key = Netlify.env.get("GOOGLE_PLACES_KEY");
   if (!key) return json({ configurado: false });
 

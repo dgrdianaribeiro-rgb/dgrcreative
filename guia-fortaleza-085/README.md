@@ -11,8 +11,13 @@ Site estático (`public/index.html`) + Netlify Functions + Netlify Blobs.
 - `netlify/functions/buscar.mjs` — busca no Google para o "Adicionar rápido" (`/api/buscar`)
 - `netlify/lib/seed.mjs` — os 53 lugares iniciais (gravados uma única vez no primeiro acesso)
 
+## Acesso
+- Dois logins: Diana e Ester (`netlify/lib/auth.mjs`). Cada uma cria a senha no primeiro acesso e troca em "Minha conta".
+- `netlify/functions/auth.mjs` (`/api/auth`): entrar, trocar senha, sair. Senhas com scrypt em `usuarios/<nome>`, sessões em `sessoes/`.
+- Lugares são comuns; já conheci, favorito, nota, anotação e indicação são de cada uma (`marcas/<nome>/<id>`).
+- Para zerar a senha de alguém: apagar o blob `usuarios/<nome>` no store `durnenes` (a pessoa cria outra no próximo acesso).
+
 ## Variáveis na Netlify (escopo Functions)
-- `EDIT_CODE` — opcional. Sem ela, qualquer pessoa pode adicionar, editar e excluir; com ela, o site pede esse código
 - `GOOGLE_PLACES_KEY` — chave da Google Places API (New), para fotos, comentários e busca
 
 ## Deploy

@@ -78,6 +78,15 @@ svg.i{width:20px;height:20px;flex:none}
 .top .wrap{padding-block:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px}
 .brand svg{width:40px;height:40px}
+.userb{order:2;margin-left:auto;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:var(--onred);font-weight:700;font-size:14.5px}
+.kpis{order:3}
+.who{display:flex;gap:10px}
+.who label{flex:1}
+.who input{position:absolute;opacity:0;pointer-events:none}
+.who span{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:17px}
+.who input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.who input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+.hint{font-size:14px;color:var(--soft)}
 .top h1{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.05}
 .top p{margin:2px 0 0;font-size:15px;opacity:.9}
 .kpis{display:flex;gap:8px;flex-wrap:wrap}
@@ -92,6 +101,7 @@ svg.i{width:20px;height:20px;flex:none}
       <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 80a38 38 0 0 1 76 0"/><circle cx="60" cy="37" r="5"/><path d="M12 86h96M28 95h64"/></svg>
       <div><h1 class="disp">Guia Fortaleza 085</h1><p>Restaurantes, cafés, bares e passeios</p></div>
     </div>
+    <button class="userb rp" id="userBtn" hidden aria-label="Minha conta"></button>
     <div class="kpis" id="kpis"></div>
   </div>
 </header>
@@ -400,15 +410,33 @@ a.rhead{color:inherit;text-decoration:none}
   </div>
 </dialog>
 
-<dialog id="dCode" aria-labelledby="codeTitle">
-  <form class="sheet" id="codeForm" novalidate>
-    <header><h3 class="disp" id="codeTitle">Código de edição</h3></header>
+<dialog id="dLogin" aria-labelledby="loginTitle">
+  <form class="sheet" id="loginForm" novalidate>
+    <header><h3 class="disp" id="loginTitle">Entrar no guia</h3></header>
     <div class="body">
-      <div class="err" id="codeErr" hidden></div>
-      <p style="margin:0">Para mudar a lista, digite o código de edição. Ele fica salvo neste aparelho.</p>
-      <label class="f"><span>Código</span><input type="password" id="codeIn" autocomplete="current-password"></label>
+      <div class="err" id="loginErr" hidden></div>
+      <fieldset class="f"><legend>Quem é você?</legend><div class="who" id="who"><label><input type="radio" name="who" value="diana"><span>Diana</span></label><label><input type="radio" name="who" value="ester"><span>Ester</span></label></div></fieldset>
+      <p class="hint" id="loginHint" hidden></p>
+      <label class="f"><span>Senha</span><input type="password" id="loginSenha" autocomplete="current-password" maxlength="100"></label>
+      <label class="f" id="loginConfWrap" hidden><span>Repita a senha</span><input type="password" id="loginConf" autocomplete="new-password" maxlength="100"></label>
+      <p class="hint" style="margin:0">Cada uma vê só os próprios "já conheci", favoritos, notas e anotações. Os lugares são os mesmos para as duas.</p>
     </div>
-    <footer><button type="button" class="btn rp" data-close>Cancelar</button><button type="submit" class="btn pri rp">Continuar</button></footer>
+    <footer><button type="submit" class="btn pri rp" id="loginOk">Entrar</button></footer>
+  </form>
+</dialog>
+
+<dialog id="dConta" aria-labelledby="contaTitle">
+  <form class="sheet" id="contaForm" novalidate>
+    <header><h3 class="disp" id="contaTitle">Minha conta</h3><button type="button" class="ib rp" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="body">
+      <div class="err" id="contaErr" hidden></div>
+      <p style="margin:0">Você entrou como <b id="contaNome"></b>.</p>
+      <h4 style="margin:6px 0 0">Trocar senha</h4>
+      <label class="f"><span>Senha atual</span><input type="password" id="sAtual" autocomplete="current-password" maxlength="100"></label>
+      <label class="f"><span>Nova senha</span><input type="password" id="sNova" autocomplete="new-password" maxlength="100"></label>
+      <label class="f"><span>Repita a nova senha</span><input type="password" id="sConf" autocomplete="new-password" maxlength="100"></label>
+    </div>
+    <footer><button type="button" class="btn rp" id="sair">Sair</button><button type="submit" class="btn pri rp" id="sOk">Trocar senha</button></footer>
   </form>
 </dialog>
 
@@ -487,14 +515,91 @@ function localRead(){
   ls.set(LKEY,JSON.stringify(seed));return seed;
 }
 const localWrite=()=>ls.set(LKEY,JSON.stringify(D));
+/* ---------- acesso (Diana e Ester) ---------- */
+const SKEY="durnenes-sessao";
+let ME=null,loginWait=null,temSenha={};
+const NOMES={diana:"Diana",ester:"Ester"};
+async function authInfo(){
+  try{const r=await fetch("/api/auth",{cache:"no-store",headers:tok()});const j=await r.json();temSenha=j.temSenha||{};return j.usuario||null}catch(e){return ME}
+}
+const tok=()=>{const t=ls.get(SKEY);return t?{authorization:"Bearer "+t}:{}};
+function setMe(u){ME=u;$("userBtn").hidden=!u;$("userBtn").textContent=u?NOMES[u]+" ▾":""}
+function loginHint(){
+  const u=document.querySelector("input[name=who]:checked")?.value;
+  const nova=u&&!temSenha[u];
+  $("loginHint").hidden=!nova;$("loginHint").textContent=nova?`Primeiro acesso da ${NOMES[u]}: crie sua senha (pelo menos 4 caracteres).`:"";
+  $("loginConfWrap").hidden=!nova;$("loginOk").textContent=nova?"Criar senha e entrar":"Entrar";
+  $("loginSenha").autocomplete=nova?"new-password":"current-password";
+}
+function askLogin(msg){
+  if(loginWait)return loginWait.p;
+  let res;const p=new Promise(r=>res=r);loginWait={p,res};
+  hideSplash();
+  $("loginErr").hidden=!msg;$("loginErr").textContent=msg||"";$("loginSenha").value="";$("loginConf").value="";
+  authInfo().then(loginHint);loginHint();
+  if(!$("dLogin").open)$("dLogin").showModal();
+  return p;
+}
+$("who").addEventListener("change",()=>{loginHint();$("loginSenha").focus()});
+$("dLogin").addEventListener("cancel",e=>e.preventDefault());
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const err=m=>{$("loginErr").textContent=m;$("loginErr").hidden=false};
+  const u=document.querySelector("input[name=who]:checked")?.value;const senha=$("loginSenha").value;
+  if(!u)return err("Escolha Diana ou Ester.");
+  if(!senha)return err("Digite a senha.");
+  if(!temSenha[u]){if(senha.length<4)return err("A senha precisa ter pelo menos 4 caracteres.");if(senha!==$("loginConf").value)return err("As duas senhas não são iguais.")}
+  $("loginOk").disabled=true;
+  try{
+    const r=await fetch("/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({acao:"entrar",usuario:u,senha})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)return err(r.status===429?"Muitas tentativas. Espere um minuto.":j.erro||"Não consegui entrar.");
+    const trocou=ME&&ME!==j.usuario;
+    ls.set(SKEY,j.token);temSenha[u]=true;setMe(j.usuario);$("dLogin").close();
+    toast(j.primeira?`Senha criada. Oi, ${j.nome}!`:`Oi, ${j.nome}!`);
+    const w=loginWait;loginWait=null;
+    if(trocou){location.reload();return}
+    w&&w.res(true);
+  }catch(e){err("Sem conexão. Confira a internet e tente de novo.")}
+  finally{$("loginOk").disabled=false}
+});
+$("userBtn").addEventListener("click",()=>{$("contaNome").textContent=NOMES[ME]||"";$("contaErr").hidden=true;["sAtual","sNova","sConf"].forEach(i=>$(i).value="");$("dConta").showModal()});
+$("contaForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const err=m=>{$("contaErr").textContent=m;$("contaErr").hidden=false};
+  const a=$("sAtual").value,n=$("sNova").value;
+  if(!a||!n)return err("Preencha a senha atual e a nova.");
+  if(n.length<4)return err("A nova senha precisa ter pelo menos 4 caracteres.");
+  if(n!==$("sConf").value)return err("As duas senhas novas não são iguais.");
+  $("sOk").disabled=true;
+  try{
+    const r=await fetch("/api/auth",{method:"POST",headers:{"content-type":"application/json",...tok()},body:JSON.stringify({acao:"trocar",senhaAtual:a,novaSenha:n})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)return err(j.erro||"Não consegui trocar a senha.");
+    ls.set(SKEY,j.token);$("dConta").close();toast("Senha trocada");
+  }catch(e){err("Sem conexão. Confira a internet e tente de novo.")}
+  finally{$("sOk").disabled=false}
+});
+$("sair").addEventListener("click",async()=>{
+  try{await fetch("/api/auth",{method:"POST",headers:{"content-type":"application/json",...tok()},body:JSON.stringify({acao:"sair"})})}catch(e){}
+  ls.del(SKEY);location.reload();
+});
+// Toda chamada à API leva a sessão; se ela caiu, pede login e tenta de novo.
+async function apiFetch(url,opts={}){
+  for(let i=0;i<3;i++){
+    let r;
+    try{r=await fetch(url,{cache:"no-store",...opts,headers:{...(opts.headers||{}),...tok()}})}
+    catch(e){throw new Error("Sem conexão. Confira a internet e tente de novo.")}
+    if(r.status===401){ls.del(SKEY);setMe(null);await askLogin(i?"Entre de novo para continuar.":"");continue}
+    return r;
+  }
+  return null;
+}
+const authFetch=apiFetch;
 async function list(){
   if(LOCAL)return localRead();
-  const r=await fetch(API,{cache:"no-store"});if(!r.ok)throw new Error();return r.json();
+  const r=await apiFetch(API);if(!r||!r.ok)throw new Error();return r.json();
 }
-let codeResolve=null;
-function askCode(msg){return new Promise(res=>{codeResolve=res;$("codeErr").hidden=!msg;$("codeErr").textContent=msg||"";$("codeIn").value="";$("dCode").showModal();$("codeIn").focus()})}
-$("codeForm").addEventListener("submit",e=>{e.preventDefault();const v=$("codeIn").value.trim();if(!v){$("codeErr").hidden=false;$("codeErr").textContent="Digite o código.";return}ls.set("durnenes-codigo",v);const r=codeResolve;codeResolve=null;$("dCode").close();r&&r(v)});
-$("dCode").addEventListener("close",()=>{if(codeResolve){codeResolve(null);codeResolve=null}});
 async function save(method,body,id){
   if(LOCAL){
     if(method==="DELETE"){D=D.filter(x=>x.id!==id);localWrite();return {ok:true}}
@@ -511,19 +616,6 @@ async function save(method,body,id){
     else{const old=D.find(x=>x.id===id);if(old&&old.googlePlaceId!==j.googlePlaceId)gcache.delete(id);D=D.map(x=>x.id===id?j:x)}
     return j||{ok:true};
   }
-}
-async function authFetch(url,opts={}){
-  // Edição liberada: só pede código se a Netlify tiver EDIT_CODE cadastrado.
-  let code=ls.get("durnenes-codigo")||"";
-  for(let i=0;i<4;i++){
-    let r;
-    const h={...(opts.headers||{})};if(code)h["x-edit-code"]=code;
-    try{r=await fetch(url,{...opts,headers:h})}
-    catch(e){throw new Error("Sem conexão. Confira a internet e tente de novo.")}
-    if(r.status===401){ls.del("durnenes-codigo");code=await askCode(code?"Código incorreto. Tente de novo.":"");if(!code)return null;continue}
-    return r;
-  }
-  return null;
 }
 const temPreco=x=>Number.isInteger(x.precoMin)&&Number.isInteger(x.precoMax);
 const pick=x=>({nome:x.nome,categorias:x.categorias,descricao:x.descricao,bairro:x.bairro,horario:x.horario,happyHour:x.happyHour,precoMin:x.precoMin,precoMax:x.precoMax,dias:x.dias,paraConhecer:x.paraConhecer,cafeDaManha:x.cafeDaManha,favorito:!!x.favorito,nota:x.nota??null,anotacao:x.anotacao||"",observacao:x.observacao||"",buscaGoogle:x.buscaGoogle||"",indicacao:!!x.indicacao});
@@ -678,7 +770,7 @@ function paintDetail(withHero=true,animate=false){
 async function fetchGoogle(id){
   if(LOCAL||gcache.has(id))return;
   if(detailId===id)paintDetail(true);
-  try{const r=await fetch(`${GAPI}?id=${encodeURIComponent(id)}`);const j=await r.json().catch(()=>({erro:"O Google não respondeu agora."}));gcache.set(id,r.ok?j:{erro:j.erro||"O Google não respondeu agora."})}
+  try{const r=await apiFetch(`${GAPI}?id=${encodeURIComponent(id)}`);if(!r)return;const j=await r.json().catch(()=>({erro:"O Google não respondeu agora."}));gcache.set(id,r.ok?j:{erro:j.erro||"O Google não respondeu agora."})}
   catch(e){gcache.set(id,{erro:"Sem conexão para buscar no Google."})}
   if(detailId===id&&$("dDetail").open)paintDetail(true);
 }
@@ -878,7 +970,7 @@ try{const s=JSON.parse(ls.get("durnenes-filtros2")||"null");if(s&&typeof s==="ob
 if(st.tab==="novo"){st.tab="all";st.status="novo"}
 if(st.tab==="esp"||st.tab==="date")st.tab="rom";
 if(!TABS.some(t=>t[0]===st.tab))st.tab="all";
-load();
+(async()=>{if(!LOCAL){const u=await authInfo();if(u)setMe(u);else await askLogin()}load()})();
 }
 </script>
 </body>

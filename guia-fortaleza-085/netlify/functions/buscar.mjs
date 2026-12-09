@@ -1,3 +1,4 @@
+import { usuarioDe } from "../lib/auth.mjs";
 // Busca um lugar no Google pelo que foi dito ou escrito em "Adicionar"
 // e devolve até 3 opções já no formato do guia (nome, bairro, horário, dias, preço, categorias).
 const FORTALEZA = { latitude: -3.7319, longitude: -38.5267 };
@@ -70,8 +71,7 @@ function bairro(comps = []) {
 }
 
 export default async (req) => {
-  const code = Netlify.env.get("EDIT_CODE");
-  if (code && req.headers.get("x-edit-code") !== code) return json({ erro: "Código incorreto." }, 401);
+  if (!(await usuarioDe(req))) return json({ erro: "Entre com seu nome e senha." }, 401);
   const key = Netlify.env.get("GOOGLE_PLACES_KEY");
   if (!key) return json({ configurado: false, opcoes: [] });
 

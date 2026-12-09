@@ -1,6 +1,29 @@
 import { getStore } from "@netlify/blobs";
 import SEED from "../lib/seed.mjs";
 import EXTRAS from "../lib/extras.mjs";
+import { usuarioDe, USUARIOS } from "../lib/auth.mjs";
+
+// O que é pessoal de cada uma (Diana e Ester): fica em "marcas/<usuária>/<id>".
+// Nome, descrição, vibes, observação etc. são do lugar e valem para as duas.
+const PESSOAIS = ["paraConhecer", "favorito", "nota", "anotacao", "indicacao"];
+const MARCA = (u, id) => `marcas/${u}/${id}`;
+// Sem marca gravada: a Diana herda o que já estava no lugar; a Ester começa do zero.
+function padrao(u, item) {
+  if (u === "diana") return { paraConhecer: !!item.paraConhecer, favorito: !!item.favorito, nota: item.nota ?? null, anotacao: item.anotacao || "", indicacao: !!item.indicacao };
+  return { paraConhecer: true, favorito: false, nota: null, anotacao: "", indicacao: !!item.indicacao };
+}
+const separa = (obj) => {
+  const pessoal = {}, comum = {};
+  for (const [k, v] of Object.entries(obj)) (PESSOAIS.includes(k) ? pessoal : comum)[k] = v;
+  return { pessoal, comum };
+};
+async function marcasDe(s, u) {
+  const { blobs } = await s.list({ prefix: `marcas/${u}/` });
+  const m = new Map();
+  await Promise.all(blobs.map(async (b) => { const v = await s.get(b.key, { type: "json" }); if (v) m.set(b.key.slice(b.key.lastIndexOf("/") + 1), v); }));
+  return m;
+}
+const junta = (u, item, marca) => ({ ...item, ...padrao(u, item), ...(marca || {}) });
 
 // Cada local fica numa chave própria ("locais/<id>"), assim duas pessoas
 // editando lugares diferentes ao mesmo tempo não apagam o trabalho uma da outra.
@@ -131,20 +154,24 @@ export default async (req) => {
   const id = new URL(req.url).searchParams.get("id");
 
   try {
-    if (req.method === "GET") return json(await listAll(s));
+    const u = await usuarioDe(req, s);
+    if (!u) return json({ erro: "Entre com seu nome e senha." }, 401);
 
-    const code = Netlify.env.get("EDIT_CODE");
-    // Sem EDIT_CODE na Netlify, qualquer pessoa pode adicionar, editar e excluir.
-    if (code && req.headers.get("x-edit-code") !== code) return json({ erro: "Código incorreto." }, 401);
+    if (req.method === "GET") {
+      const [itens, marcas] = await Promise.all([listAll(s), marcasDe(s, u)]);
+      return json(itens.map((x) => junta(u, x, marcas.get(x.id))));
+    }
 
     if (req.method === "POST") {
       const body = await readBody(req);
       const novo = clean(body);
       // Quando o lugar veio da busca no Google, já guarda o place_id encontrado.
       const pid = typeof body.googlePlaceId === "string" && /^[A-Za-z0-9_-]{10,300}$/.test(body.googlePlaceId) ? body.googlePlaceId : null;
-      const item = { ...novo, id: crypto.randomUUID(), ordem: Date.now(), googlePlaceId: pid };
+      const { pessoal, comum } = separa(novo);
+      const item = { ...comum, paraConhecer: true, favorito: false, nota: null, anotacao: "", indicacao: pessoal.indicacao, id: crypto.randomUUID(), ordem: Date.now(), googlePlaceId: pid };
       await s.setJSON(PREFIX + item.id, item);
-      return json(item, 201);
+      await s.setJSON(MARCA(u, item.id), pessoal);
+      return json(junta(u, item, pessoal), 201);
     }
 
     if (!id || !/^[0-9a-f-]{36}$/.test(id)) return json({ erro: "Local não informado." }, 400);
@@ -152,16 +179,18 @@ export default async (req) => {
     if (!atual) return json({ erro: "Esse local não existe mais. Recarregue a lista." }, 404);
 
     if (req.method === "PUT") {
-      const novo = clean(await readBody(req));
+      const { pessoal, comum: novo } = separa(clean(await readBody(req)));
       // Mantém o lugar já encontrado no Google, a menos que nome, bairro ou busca tenham mudado.
       const mesmoLugar = novo.nome === atual.nome && novo.bairro === atual.bairro && novo.buscaGoogle === (atual.buscaGoogle || "");
-      const item = { ...novo, id, ordem: atual.ordem, googlePlaceId: mesmoLugar ? atual.googlePlaceId || null : null };
+      const legado = Object.fromEntries(PESSOAIS.map((k) => [k, atual[k]]));
+      const item = { ...legado, ...novo, id, ordem: atual.ordem, googlePlaceId: mesmoLugar ? atual.googlePlaceId || null : null };
       await s.setJSON(PREFIX + id, item);
-      return json(item);
+      await s.setJSON(MARCA(u, id), pessoal);
+      return json(junta(u, item, pessoal));
     }
 
     if (req.method === "DELETE") {
-      await s.delete(PREFIX + id);
+      await Promise.all([s.delete(PREFIX + id), ...Object.keys(USUARIOS).map((k) => s.delete(MARCA(k, id)))]);
       return json({ ok: true });
     }
 
