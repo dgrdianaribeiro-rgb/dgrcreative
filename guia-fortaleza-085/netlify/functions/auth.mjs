@@ -1,4 +1,4 @@
-import { USUARIOS, store, normUsuario, conta, senhaConfere, validaSenha, gravaSenha, novaSessao, apagaSessao, tokenDe, usuarioDe } from "../lib/auth.mjs";
+import { USUARIOS, VISITANTE, store, normUsuario, conta, senhaConfere, validaSenha, gravaSenha, novaSessao, apagaSessao, tokenDe, usuarioDe } from "../lib/auth.mjs";
 
 // /api/auth
 // GET  → quem está logado e quais contas já têm senha.
@@ -18,7 +18,7 @@ export default async (req) => {
       const u = await usuarioDe(req, s);
       const temSenha = {};
       for (const k of Object.keys(USUARIOS)) temSenha[k] = !!(await conta(s, k))?.hash;
-      return json({ usuario: u, nome: u ? USUARIOS[u] : null, temSenha });
+      return json({ usuario: u, nome: u === VISITANTE ? "Visitante" : u ? USUARIOS[u] : null, temSenha });
     }
     if (req.method !== "POST") return json({ erro: "Método não suportado." }, 405);
 
@@ -41,9 +41,14 @@ export default async (req) => {
       return json({ token, usuario: u, nome: USUARIOS[u], primeira });
     }
 
+    if (b.acao === "visitante") {
+      const token = await novaSessao(s, VISITANTE, 0);
+      return json({ token, usuario: VISITANTE, nome: "Visitante" });
+    }
+
     if (b.acao === "trocar") {
       const u = await usuarioDe(req, s);
-      if (!u) return json({ erro: "Entre de novo para trocar a senha." }, 401);
+      if (!u || u === VISITANTE) return json({ erro: "Entre de novo para trocar a senha." }, 401);
       const rec = await conta(s, u);
       if (!senhaConfere(rec, b.senhaAtual)) return json({ erro: "A senha atual não confere." }, 400);
       validaSenha(b.novaSenha);

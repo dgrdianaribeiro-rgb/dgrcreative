@@ -1,7 +1,7 @@
 import { getStore } from "@netlify/blobs";
 import SEED from "../lib/seed.mjs";
 import EXTRAS from "../lib/extras.mjs";
-import { usuarioDe, USUARIOS } from "../lib/auth.mjs";
+import { usuarioDe, USUARIOS, VISITANTE } from "../lib/auth.mjs";
 
 // O que é pessoal de cada uma (Diana e Ester): fica em "marcas/<usuária>/<id>".
 // Nome, descrição, vibes, observação etc. são do lugar e valem para as duas.
@@ -156,6 +156,13 @@ export default async (req) => {
   try {
     const u = await usuarioDe(req, s);
     if (!u) return json({ erro: "Entre com seu nome e senha." }, 401);
+
+    if (u === VISITANTE) {
+      if (req.method !== "GET") return json({ erro: "Visitante só pode olhar a lista." }, 403);
+      // Só os lugares do guia, sem nada pessoal (já conheci, favoritos, notas, anotações).
+      const itens = await listAll(s);
+      return json(itens.filter((x) => !x.indicacao).map((x) => ({ ...x, paraConhecer: false, favorito: false, nota: null, anotacao: "", indicacao: false })));
+    }
 
     if (req.method === "GET") {
       const [itens, marcas] = await Promise.all([listAll(s), marcasDe(s, u)]);

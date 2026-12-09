@@ -3,6 +3,8 @@ import { scryptSync, randomBytes, timingSafeEqual, createHash } from "node:crypt
 
 // Acessos do guia. O login é o nome; cada uma cria a própria senha no primeiro acesso.
 export const USUARIOS = { diana: "Diana", ester: "Ester" };
+// Visitante: sem senha, só olha a lista de lugares (nada pessoal, não edita).
+export const VISITANTE = "visitante";
 const DIAS = 180;
 
 export const store = () => getStore({ name: "durnenes", consistency: "strong" });
@@ -48,12 +50,14 @@ export async function apagaSessao(s, token) {
 
 export const tokenDe = (req) => (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
 
-// Devolve "diana", "ester" ou null. Sessões caem quando a senha é trocada (versão muda) ou após 180 dias.
+// Devolve "diana", "ester", "visitante" ou null. Sessões caem quando a senha é trocada (versão muda) ou após 180 dias.
 export async function usuarioDe(req, s = store()) {
   const token = tokenDe(req);
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
   const ses = await s.get("sessoes/" + hashToken(token), { type: "json" });
-  if (!ses || !USUARIOS[ses.usuario] || Date.now() - ses.criada > DIAS * 864e5) return null;
+  if (!ses || Date.now() - ses.criada > DIAS * 864e5) return null;
+  if (ses.usuario === VISITANTE) return VISITANTE;
+  if (!USUARIOS[ses.usuario]) return null;
   const rec = await conta(s, ses.usuario);
   if (!rec || rec.versao !== ses.versao) return null;
   return ses.usuario;

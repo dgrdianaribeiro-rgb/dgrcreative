@@ -71,7 +71,9 @@ function bairro(comps = []) {
 }
 
 export default async (req) => {
-  if (!(await usuarioDe(req))) return json({ erro: "Entre com seu nome e senha." }, 401);
+  const u = await usuarioDe(req);
+  if (!u) return json({ erro: "Entre com seu nome e senha." }, 401);
+  if (u === "visitante") return json({ erro: "Visitante só pode olhar a lista." }, 403);
   const key = Netlify.env.get("GOOGLE_PLACES_KEY");
   if (!key) return json({ configurado: false, opcoes: [] });
 

@@ -87,6 +87,10 @@ svg.i{width:20px;height:20px;flex:none}
 .who input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .who input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
 .hint{font-size:14px;color:var(--soft)}
+.guest #add,.guest .fav,.guest #dFav,.guest .stars,.guest .fuib,.guest [data-edit],.guest [data-del],.guest .addg,.guest #seg,.guest #kpis,.guest .anot,.guest .tag.new,.guest .tag.ind,.guest .onlyme{display:none!important}
+.guestbar{display:none;background:var(--redsoft);color:var(--red);font-size:14px;font-weight:600;text-align:center;padding:8px 16px}
+.guest .guestbar{display:block}
+.vis{width:100%;margin-top:10px;background:transparent}
 .top h1{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.05}
 .top p{margin:2px 0 0;font-size:15px;opacity:.9}
 .kpis{display:flex;gap:8px;flex-wrap:wrap}
@@ -134,6 +138,7 @@ svg.i{width:20px;height:20px;flex:none}
 .seg button small{font-weight:500;font-size:12px;opacity:.8}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 </style>
+<div class="guestbar">Você está como visitante: só a lista de lugares. Para marcar e anotar, entre como Diana ou Ester.</div>
 <div class="sticky">
   <div class="wrap">
     <div class="searchrow">
@@ -346,10 +351,10 @@ a.rhead{color:inherit;text-decoration:none}
       <label class="f"><span>Bairro</span><select id="bairro"></select></label>
       <fieldset class="f"><legend>Preço por pessoa</legend><div class="opts" id="preco"></div></fieldset>
       <fieldset class="f"><legend>Abre no dia</legend><div class="opts" id="dias"></div></fieldset>
-      <fieldset class="f"><legend>Nota mínima</legend><div class="opts" id="notaMin"></div></fieldset>
+      <fieldset class="f onlyme"><legend>Nota mínima</legend><div class="opts" id="notaMin"></div></fieldset>
       <fieldset class="f"><legend>Mais</legend><div class="opts">
         <label class="ck"><input type="checkbox" id="hh">Tem happy hour</label>
-        <label class="ck"><input type="checkbox" id="favOnly">Só favoritos</label></div></fieldset>
+        <label class="ck onlyme"><input type="checkbox" id="favOnly">Só favoritos</label></div></fieldset>
       <label class="f"><span>Ordenar por</span><select id="ordem">
         <option value="lista">Ordem da lista</option><option value="nota">Maior nota</option><option value="az">Nome, de A a Z</option>
         <option value="barato">Menor preço</option><option value="caro">Maior preço</option></select></label>
@@ -421,7 +426,7 @@ a.rhead{color:inherit;text-decoration:none}
       <label class="f" id="loginConfWrap" hidden><span>Repita a senha</span><input type="password" id="loginConf" autocomplete="new-password" maxlength="100"></label>
       <p class="hint" style="margin:0">Cada uma vê só os próprios "já conheci", favoritos, notas e anotações. Os lugares são os mesmos para as duas.</p>
     </div>
-    <footer><button type="submit" class="btn pri rp" id="loginOk">Entrar</button></footer>
+    <footer style="flex-direction:column"><button type="submit" class="btn pri rp" id="loginOk" style="width:100%">Entrar</button><button type="button" class="btn rp vis" id="visOk">Só quero olhar (visitante)</button></footer>
   </form>
 </dialog>
 
@@ -431,12 +436,12 @@ a.rhead{color:inherit;text-decoration:none}
     <div class="body">
       <div class="err" id="contaErr" hidden></div>
       <p style="margin:0">Você entrou como <b id="contaNome"></b>.</p>
-      <h4 style="margin:6px 0 0">Trocar senha</h4>
+      <div class="onlyme" style="display:contents"><h4 style="margin:6px 0 0">Trocar senha</h4>
       <label class="f"><span>Senha atual</span><input type="password" id="sAtual" autocomplete="current-password" maxlength="100"></label>
       <label class="f"><span>Nova senha</span><input type="password" id="sNova" autocomplete="new-password" maxlength="100"></label>
-      <label class="f"><span>Repita a nova senha</span><input type="password" id="sConf" autocomplete="new-password" maxlength="100"></label>
+      <label class="f"><span>Repita a nova senha</span><input type="password" id="sConf" autocomplete="new-password" maxlength="100"></label></div>
     </div>
-    <footer><button type="button" class="btn rp" id="sair">Sair</button><button type="submit" class="btn pri rp" id="sOk">Trocar senha</button></footer>
+    <footer><button type="button" class="btn rp" id="sair">Sair</button><button type="submit" class="btn pri rp onlyme" id="sOk">Trocar senha</button></footer>
   </form>
 </dialog>
 
@@ -518,12 +523,13 @@ const localWrite=()=>ls.set(LKEY,JSON.stringify(D));
 /* ---------- acesso (Diana e Ester) ---------- */
 const SKEY="durnenes-sessao";
 let ME=null,loginWait=null,temSenha={};
-const NOMES={diana:"Diana",ester:"Ester"};
+const NOMES={diana:"Diana",ester:"Ester",visitante:"Visitante"};
+const GUEST=()=>ME==="visitante";
 async function authInfo(){
   try{const r=await fetch("/api/auth",{cache:"no-store",headers:tok()});const j=await r.json();temSenha=j.temSenha||{};return j.usuario||null}catch(e){return ME}
 }
 const tok=()=>{const t=ls.get(SKEY);return t?{authorization:"Bearer "+t}:{}};
-function setMe(u){ME=u;$("userBtn").hidden=!u;$("userBtn").textContent=u?NOMES[u]+" ▾":""}
+function setMe(u){ME=u;$("userBtn").hidden=!u;$("userBtn").textContent=u?NOMES[u]+" ▾":"";document.body.classList.toggle("guest",u==="visitante");if(u==="visitante"){if(st.tab==="fav"||st.tab==="ind")st.tab="all";st.status="";st.favOnly=false;st.notaMin=0}}
 function loginHint(){
   const u=document.querySelector("input[name=who]:checked")?.value;
   const nova=u&&!temSenha[u];
@@ -562,6 +568,18 @@ $("loginForm").addEventListener("submit",async e=>{
     w&&w.res(true);
   }catch(e){err("Sem conexão. Confira a internet e tente de novo.")}
   finally{$("loginOk").disabled=false}
+});
+$("visOk").addEventListener("click",async()=>{
+  $("visOk").disabled=true;
+  try{
+    const r=await fetch("/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({acao:"visitante"})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){$("loginErr").textContent=r.status===429?"Muitas tentativas. Espere um minuto.":"Não consegui entrar agora. Tente de novo.";$("loginErr").hidden=false;return}
+    const trocou=ME&&ME!=="visitante";
+    ls.set(SKEY,j.token);setMe("visitante");$("dLogin").close();toast("Bem-vindo! Esta é a lista do guia.");
+    const w=loginWait;loginWait=null;if(trocou){location.reload();return}w&&w.res(true);
+  }catch(e){$("loginErr").textContent="Sem conexão. Confira a internet e tente de novo.";$("loginErr").hidden=false}
+  finally{$("visOk").disabled=false}
 });
 $("userBtn").addEventListener("click",()=>{$("contaNome").textContent=NOMES[ME]||"";$("contaErr").hidden=true;["sAtual","sNova","sConf"].forEach(i=>$(i).value="");$("dConta").showModal()});
 $("contaForm").addEventListener("submit",async e=>{
@@ -625,7 +643,7 @@ function chrome(){
   const G=D.filter(x=>!x.indicacao);const vals=[[G.filter(x=>!x.paraConhecer).length,"já conheci"],[G.filter(x=>x.paraConhecer).length,"para conhecer"],[G.filter(x=>x.favorito).length,"favoritos"]];
   $("kpis").innerHTML=vals.map(([n,l])=>`<div class="kpi"><b>${n}</b>${l}</div>`).join("");
   [...$("kpis").querySelectorAll("b")].forEach((b,i)=>countUp(b,vals[i][0]));
-  $("cats").innerHTML=TABS.map(([k,l])=>`<button class="cat${k==="fav"?" favc":""}" data-t="${k}" aria-pressed="${k===st.tab}">${l}<small>${D.filter(x=>inTab(x,k)).length}</small></button>`).join("");
+  $("cats").innerHTML=TABS.filter(([k])=>!(GUEST()&&(k==="fav"||k==="ind"))).map(([k,l])=>`<button class="cat${k==="fav"?" favc":""}" data-t="${k}" aria-pressed="${k===st.tab}">${l}<small>${D.filter(x=>inTab(x,k)).length}</small></button>`).join("");
   const bs=[...new Set(D.map(x=>x.bairro))].sort((a,b)=>a.localeCompare(b,"pt"));
   if(st.bairro&&!bs.includes(st.bairro))st.bairro="";
   $("bairro").innerHTML=`<option value="">Todos os bairros</option>`+bs.map(b=>`<option>${esc(b)}</option>`).join("");
