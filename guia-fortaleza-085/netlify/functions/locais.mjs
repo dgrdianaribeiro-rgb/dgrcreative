@@ -98,8 +98,8 @@ export default async (req) => {
     if (req.method === "GET") return json(await listAll(s));
 
     const code = Netlify.env.get("EDIT_CODE");
-    if (!code) return json({ erro: "O código de edição ainda não foi configurado na Netlify (variável EDIT_CODE)." }, 503);
-    if (req.headers.get("x-edit-code") !== code) return json({ erro: "Código incorreto." }, 401);
+    // Sem EDIT_CODE na Netlify, qualquer pessoa pode adicionar, editar e excluir.
+    if (code && req.headers.get("x-edit-code") !== code) return json({ erro: "Código incorreto." }, 401);
 
     if (req.method === "POST") {
       const body = await readBody(req);

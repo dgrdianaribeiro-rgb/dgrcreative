@@ -500,12 +500,14 @@ async function save(method,body,id){
   }
 }
 async function authFetch(url,opts={}){
-  let code=ls.get("durnenes-codigo")||await askCode();
-  for(let i=0;i<3&&code;i++){
+  // Edição liberada: só pede código se a Netlify tiver EDIT_CODE cadastrado.
+  let code=ls.get("durnenes-codigo")||"";
+  for(let i=0;i<4;i++){
     let r;
-    try{r=await fetch(url,{...opts,headers:{...(opts.headers||{}),"x-edit-code":code}})}
+    const h={...(opts.headers||{})};if(code)h["x-edit-code"]=code;
+    try{r=await fetch(url,{...opts,headers:h})}
     catch(e){throw new Error("Sem conexão. Confira a internet e tente de novo.")}
-    if(r.status===401){ls.del("durnenes-codigo");code=await askCode("Código incorreto. Tente de novo.");continue}
+    if(r.status===401){ls.del("durnenes-codigo");code=await askCode(code?"Código incorreto. Tente de novo.":"");if(!code)return null;continue}
     return r;
   }
   return null;

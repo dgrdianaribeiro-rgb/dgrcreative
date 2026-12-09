@@ -71,7 +71,7 @@ function bairro(comps = []) {
 
 export default async (req) => {
   const code = Netlify.env.get("EDIT_CODE");
-  if (!code || req.headers.get("x-edit-code") !== code) return json({ erro: "Código incorreto." }, 401);
+  if (code && req.headers.get("x-edit-code") !== code) return json({ erro: "Código incorreto." }, 401);
   const key = Netlify.env.get("GOOGLE_PLACES_KEY");
   if (!key) return json({ configurado: false, opcoes: [] });
 

@@ -12,7 +12,7 @@ Site estático (`public/index.html`) + Netlify Functions + Netlify Blobs.
 - `netlify/lib/seed.mjs` — os 53 lugares iniciais (gravados uma única vez no primeiro acesso)
 
 ## Variáveis na Netlify (escopo Functions)
-- `EDIT_CODE` — código pedido para adicionar, editar ou excluir
+- `EDIT_CODE` — opcional. Sem ela, qualquer pessoa pode adicionar, editar e excluir; com ela, o site pede esse código
 - `GOOGLE_PLACES_KEY` — chave da Google Places API (New), para fotos, comentários e busca
 
 ## Deploy
