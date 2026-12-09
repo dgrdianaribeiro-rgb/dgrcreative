@@ -387,4 +387,85 @@ export default [
       paraConhecer: true, cafeDaManha: false, indicacao: true, anotacao, buscaGoogle: nome + ", Praia do Futuro",
     })),
   },
+  {
+    // 2026-12-09 (3): "Anotações" passa a ser só o que ela achou; informações do local vão para "Observação".
+    marca: "observacao-2026-12-09",
+    atualizar: {
+      "trupizupe bar": {
+        "obsDe": "Você falou \"Trupizuki\"; o mais parecido que achei foi o Trupizupe Bar (Rua Dr. Atualpa). Confira se é esse."
+      },
+      "rotina": {
+        "obsDe": "Não achei informações na internet: completar endereço, horário e preço."
+      },
+      "jass bar pista": {
+        "obsDe": "Rua Tenente Benévolo, 1434. Escreve-se JASS. Horário tirado de post, confirmar."
+      },
+      "espetinho da vila": {
+        "obsDe": "Rua Capitão Gustavo, 3245. Instagram @espetinhodavilasince2021."
+      },
+      "kofuku": {
+        "obsDe": "Nas fontes ele aparece como japonês, não coreano. Rua Joaquim Siqueira, 42. Horário varia entre fontes. @kofuku.br"
+      },
+      "mua tua bistrot": {
+        "obsDe": "Rua Torres Câmara, 600, casa 21. Pode ter couvert (alguém citou R$ 30). Horário varia entre fontes. @muatuabar"
+      },
+      "promenade bar": {
+        "obsDe": "Rua Pereira Valente, 1168. Reservas (85) 99146-8353. Drinks da casa: Fitzgerald, Macunaíma, Ginger Blonde."
+      },
+      "colher de pau": {
+        "obsDe": "Confirmar endereço (as fontes citam Meireles/Varjota)."
+      },
+      "cantinho do frango": {
+        "obsDe": "Rua Torres Câmara, 71."
+      },
+      "carneiro do ordones": {
+        "obsDe": "A gente só vai na unidade da Parquelândia."
+      },
+      "ponto da muqueca": {
+        "obsDe": "Fica no Morro Santa Terezinha."
+      },
+      "sia": {
+        "obsDe": "Av. Beira Mar, 2800 (Praiano Hotel). (85) 4042-6012."
+      },
+      "cortile ristorante": {
+        "obsDe": "Rua Vicente Leite, 520."
+      },
+      "kriska asian cuisine": {
+        "obsDe": "Rua Ana Bilhar, 1140."
+      },
+      "k-bab": {
+        "obsDe": "Av. Desembargador Moreira, 90. Seg–Sáb 12h–15h e 18h–21h (confirmar). @kbab.fortaleza"
+      },
+      "entre amigos": {
+        "obsDe": "No Shopping RioMar Fortaleza."
+      },
+      "torra cafe": {
+        "obsDe": "Rua Vicente Leite, 504. Ter–Sex 12h–21h; Sáb–Dom 8h–21h (confirmar)."
+      },
+      "terroir cafe": {
+        "obsDe": "Rua Tibúrcio Cavalcante, 2492."
+      },
+      "le pain le cafe": {
+        "obsDe": "Rua Professor Dias da Rocha, 670."
+      },
+      "simpatizo amor de bar": {
+        "obsDe": "Rua Sabino Pires, 6. Couvert dos shows ~R$ 15 (2025). (85) 9624-4420 · @simpatizoamorbar"
+      },
+      "moleskine gastrobar": {
+        "obsDe": "Rua Professor Dias da Rocha, 578. Horário de guia, confirmar."
+      },
+      "esttaleiro parrilla do mar": {
+        "obsDe": "Rua Benedito Macedo, 50. Se o Estaleiro que você quis dizer for outro, me avise."
+      },
+      "sunrise beach club": {
+        "obsDe": "Av. Clóvis Arrais Maia, 4987. Um guia estima R$ 180–280 por pessoa com bebida."
+      },
+      "arpao praia bar": {
+        "obsDe": "Av. Zezé Diogo, 6417. Você falou \"Arrau\"; achei que fosse o Arpão. Confira."
+      },
+      "chico do caranguejo": {
+        "obsDe": "Quinta é noite do caranguejo, vai até meia-noite."
+      }
+    },
+  },
 ];

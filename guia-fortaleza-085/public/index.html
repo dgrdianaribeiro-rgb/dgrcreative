@@ -171,6 +171,8 @@ svg.i{width:20px;height:20px;flex:none}
 .card p{margin:0;font-size:15.5px}
 .anot{background:var(--redsoft);border-radius:12px;padding:8px 12px;font-size:14.5px}
 .anot b{color:var(--red)}
+.obs{font-size:14px;color:var(--soft);border-left:3px solid var(--line);padding:2px 0 2px 10px}
+.obs b{color:var(--ink);font-weight:600}
 .meta{list-style:none;margin:0;padding:10px 0 0;border-top:1px solid var(--line);display:grid;gap:7px;font-size:14.5px}
 .meta li{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start}
 .meta svg{width:18px;height:18px;margin-top:2px;color:var(--soft)}
@@ -375,7 +377,8 @@ a.rhead{color:inherit;text-decoration:none}
       </div>
       <small style="color:var(--soft);font-size:13.5px;margin-top:-8px">Preço por pessoa. Pode deixar em branco se ainda não souber.</small>
       <fieldset class="f"><legend>Nota</legend><div class="opts" id="fNota"></div></fieldset>
-      <label class="f"><span>Anotação</span><textarea id="fAnot" maxlength="400" placeholder="O que pedimos, com quem fomos, se vale voltar"></textarea></label>
+      <label class="f"><span>Observação sobre o local</span><textarea id="fObs" maxlength="400" placeholder="Endereço, reserva, couvert, estacionamento, Instagram"></textarea></label>
+      <label class="f"><span>Anotações: o que eu achei</span><textarea id="fAnot" maxlength="400" placeholder="O que pedimos, com quem fomos, se vale voltar"></textarea></label>
       <label class="f"><span>Nome para buscar no Google</span><input type="text" id="fBusca" maxlength="120" autocomplete="off" placeholder="Opcional"><small>Use se as fotos do Google vierem de outro lugar. Ex.: Mar de Rosas Praia de Iracema.</small></label>
       <div class="opts">
         <label class="ck"><input type="checkbox" id="fFav">Favorito</label>
@@ -520,7 +523,7 @@ async function authFetch(url,opts={}){
   return null;
 }
 const temPreco=x=>Number.isInteger(x.precoMin)&&Number.isInteger(x.precoMax);
-const pick=x=>({nome:x.nome,categorias:x.categorias,descricao:x.descricao,bairro:x.bairro,horario:x.horario,happyHour:x.happyHour,precoMin:x.precoMin,precoMax:x.precoMax,dias:x.dias,paraConhecer:x.paraConhecer,cafeDaManha:x.cafeDaManha,favorito:!!x.favorito,nota:x.nota??null,anotacao:x.anotacao||"",buscaGoogle:x.buscaGoogle||"",indicacao:!!x.indicacao});
+const pick=x=>({nome:x.nome,categorias:x.categorias,descricao:x.descricao,bairro:x.bairro,horario:x.horario,happyHour:x.happyHour,precoMin:x.precoMin,precoMax:x.precoMax,dias:x.dias,paraConhecer:x.paraConhecer,cafeDaManha:x.cafeDaManha,favorito:!!x.favorito,nota:x.nota??null,anotacao:x.anotacao||"",observacao:x.observacao||"",buscaGoogle:x.buscaGoogle||"",indicacao:!!x.indicacao});
 
 /* ---------- desenho da lista ---------- */
 function chrome(){
@@ -556,7 +559,8 @@ function card(x,i){
   <div class="ctop"><div class="tags">${tagsOf(x)}</div><button class="fav" data-fav="${esc(x.id)}" aria-pressed="${!!x.favorito}" aria-label="${x.favorito?"Tirar dos favoritos":"Marcar como favorito"}">${SV.heart}</button></div>
   <button class="name" data-open="${esc(x.id)}"><h2 class="disp">${esc(x.nome)}<span>Ver mais →</span></h2></button>${stars(x)}
   ${x.descricao?`<p>${esc(x.descricao)}</p>`:""}
-  ${x.anotacao?`<div class="anot"><b>Anotação:</b> ${esc(x.anotacao)}</div>`:""}
+  ${x.anotacao?`<div class="anot"><b>Anotações:</b> ${esc(x.anotacao)}</div>`:""}
+  ${x.observacao?`<div class="obs"><b>Observação:</b> ${esc(x.observacao)}</div>`:""}
   <ul class="meta">${metaOf(x)}</ul>
   <div class="foot">${temPreco(x)?`<span class="price">R$ ${x.precoMin}–${x.precoMax}<small>por pessoa</small></span>`:`<span class="price tbd">Preço a confirmar</span>`}
   <span class="acts">${x.indicacao?`<button class="btn pri rp addg" data-guia="${esc(x.id)}">Pôr no guia</button>`:""}<button class="ib rp" data-edit="${esc(x.id)}" aria-label="Editar ${esc(x.nome)}">${SV.edit}</button><button class="ib rp del" data-del="${esc(x.id)}" aria-label="Excluir ${esc(x.nome)}">${SV.trash}</button></span></div></article>`;
@@ -568,7 +572,7 @@ function render(animate=true){
   let r=D.filter(x=>{
     if(!inTab(x,st.tab))return false;
     if(st.status==="novo"&&!x.paraConhecer||st.status==="fui"&&x.paraConhecer)return false;
-    if(q&&!norm(x.nome+" "+x.descricao+" "+x.bairro+" "+(x.anotacao||"")).includes(q))return false;
+    if(q&&!norm(x.nome+" "+x.descricao+" "+x.bairro+" "+(x.anotacao||"")+" "+(x.observacao||"")).includes(q))return false;
     if(st.bairro&&x.bairro!==st.bairro)return false;
     const m=(x.precoMin+x.precoMax)/2;
     if(st.preco&&!temPreco(x))return false;
@@ -657,7 +661,8 @@ function paintDetail(withHero=true,animate=false){
     <h2 class="disp" id="dName">${esc(x.nome)}</h2>
     ${stars(x)}
     ${x.descricao?`<p style="margin:0;font-size:16.5px">${esc(x.descricao)}</p>`:""}
-    ${x.anotacao?`<div class="anot"><b>Anotação:</b> ${esc(x.anotacao)}</div>`:""}
+    ${x.anotacao?`<div class="anot"><b>Anotações:</b> ${esc(x.anotacao)}</div>`:""}
+    ${x.observacao?`<div class="obs"><b>Observação:</b> ${esc(x.observacao)}</div>`:""}
     <ul class="meta">${metaOf(x)}<li>${SV.coin}<span>${temPreco(x)?`R$ ${x.precoMin}–${x.precoMax} por pessoa`:"Preço a confirmar"}</span></li>${tel?`<li>${SV.phone}<span>${esc(tel)}</span></li>`:""}</ul>
     <div class="dacts">${mapa?`<a class="btn pri rp" href="${esc(mapa)}" target="_blank" rel="noopener">${SV.map}Abrir no Google Maps</a>`:""}${site?`<a class="btn rp" href="${esc(site)}" target="_blank" rel="noopener">Site</a>`:""}<button class="btn rp" data-edit="${esc(x.id)}">${SV.edit}Editar</button></div>
     ${gsec}`;
@@ -689,7 +694,7 @@ const boxes=sel=>[...document.querySelectorAll(sel+" input")];
 function openForm(x){
   editing=x||null;$("fTitle").textContent=x?"Editar lugar":"Novo lugar";$("fErr").hidden=true;
   $("fNome").value=x?.nome||"";$("fDesc").value=x?.descricao||"";$("fBairro").value=x?.bairro||"";
-  $("fHor").value=x?.horario||"";$("fHH").value=x?.happyHour||"";$("fAnot").value=x?.anotacao||"";$("fBusca").value=x?.buscaGoogle||"";
+  $("fHor").value=x?.horario||"";$("fHH").value=x?.happyHour||"";$("fAnot").value=x?.anotacao||"";$("fObs").value=x?.observacao||"";$("fBusca").value=x?.buscaGoogle||"";
   $("fMin").value=x?.precoMin??"";$("fMax").value=x?.precoMax??"";
   $("fFav").checked=x?!!x.favorito:st.tab==="fav";$("fNovo").checked=x?!!x.paraConhecer:true;$("fCM").checked=!!x?.cafeDaManha;
   const cats=x?x.categorias:(CATF[st.tab]?[st.tab]:[]);
@@ -709,7 +714,7 @@ $("form").addEventListener("submit",async e=>{
     bairro:$("fBairro").value.trim(),horario:$("fHor").value.trim(),happyHour:$("fHH").value.trim()||null,
     precoMin:$("fMin").value.trim()===""?null:parseInt($("fMin").value,10),precoMax:$("fMax").value.trim()===""?null:parseInt($("fMax").value,10),
     dias:$("fSemDias").checked?null:boxes("#fDias").filter(b=>b.checked).map(b=>+b.value),
-    paraConhecer:$("fNovo").checked,cafeDaManha:$("fCM").checked,favorito:$("fFav").checked,nota:nv?+nv:null,anotacao:$("fAnot").value.trim(),buscaGoogle:$("fBusca").value.trim(),indicacao:editing?!!editing.indicacao:st.tab==="ind"};
+    paraConhecer:$("fNovo").checked,cafeDaManha:$("fCM").checked,favorito:$("fFav").checked,nota:nv?+nv:null,anotacao:$("fAnot").value.trim(),observacao:$("fObs").value.trim(),buscaGoogle:$("fBusca").value.trim(),indicacao:editing?!!editing.indicacao:st.tab==="ind"};
   if(!body.nome)return err("Preencha o nome.");
   if(!body.categorias.length)return err("Escolha pelo menos uma categoria.");
   if(!body.bairro)return err("Preencha o bairro.");

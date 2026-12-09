@@ -61,6 +61,7 @@ function clean(b) {
     favorito: !!b.favorito,
     nota,
     anotacao: text(b.anotacao, 400, false, "a anotação"),
+    observacao: text(b.observacao, 400, false, "a observação"),
     buscaGoogle: text(b.buscaGoogle, 120, false, "o nome de busca no Google"),
   };
 }
@@ -93,8 +94,10 @@ async function listAll(s) {
           const p = lote.atualizar[norm(v.nome)];
           if (!p) return null;
           if (p.remover) return s.delete(key);
-          const { addCategorias, ...campos } = p;
+          const { addCategorias, obsDe, ...campos } = p;
           const novo = { ...v, ...campos };
+          // Texto que eu (Claude) escrevi em "anotação" vira "observação"; se ela já mudou, fica como está.
+          if (obsDe && v.anotacao === obsDe && !v.observacao) { novo.observacao = obsDe; novo.anotacao = ""; }
           if (addCategorias) novo.categorias = [...new Set([...(v.categorias || []), ...addCategorias])];
           return s.setJSON(key, novo);
         })
