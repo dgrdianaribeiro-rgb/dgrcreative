@@ -130,7 +130,7 @@ svg.i{width:20px;height:20px;flex:none}
 <style>
 .status{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-block:14px 10px;color:var(--soft);font-size:15px}
 .link{background:none;border:0;color:var(--red);font-weight:700;min-height:44px;padding:0 4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;padding-bottom:130px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;padding-bottom:200px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 16px 10px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
 .card:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(90,25,10,.45);border-color:color-mix(in srgb,var(--red) 30%,var(--line))}
 .grid.anim .card{animation:rise .5s var(--ease) both;animation-delay:calc(min(var(--i),12) * 45ms)}
@@ -187,7 +187,7 @@ svg.i{width:20px;height:20px;flex:none}
 <main class="wrap grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></main>
 
 <style>
-.fab{position:fixed;z-index:6;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);min-height:56px;padding:0 22px 0 18px;border:0;border-radius:18px;background:var(--red);color:var(--onred);font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 24px -10px rgba(110,20,10,.6);animation:fabIn .6s 1.6s var(--ease) both}
+.fab{position:fixed;z-index:6;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 90px);min-height:56px;padding:0 22px 0 18px;border:0;border-radius:18px;background:var(--red);color:var(--onred);font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 24px -10px rgba(110,20,10,.6);animation:fabIn .6s 1.6s var(--ease) both}
 .fab svg{transition:transform .35s var(--ease)}
 .fab:hover svg{transform:rotate(90deg)}
 @keyframes fabIn{from{transform:translateY(30px) scale(.8);opacity:0}}
@@ -226,7 +226,7 @@ fieldset.f{border:0;margin:0;padding:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .err{background:var(--redsoft);color:var(--red);border-radius:12px;padding:10px 12px;font-weight:600;font-size:15px;animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);z-index:120;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;opacity:0;transform:translate(-50%,16px) scale(.95);transition:opacity .25s,transform .35s var(--ease);pointer-events:none;max-width:calc(100vw - 32px)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 160px);z-index:120;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;opacity:0;transform:translate(-50%,16px) scale(.95);transition:opacity .25s,transform .35s var(--ease);pointer-events:none;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 @media (max-width:420px){.fbtn .lbl{display:none}}
 </style>
