@@ -118,7 +118,7 @@ svg.i{width:20px;height:20px;flex:none}
 .cat.favc[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--onred)}
 .cat.favc[aria-pressed=true] small{color:var(--onred)}
 .seg{display:flex;gap:4px;padding:4px;margin-bottom:12px;background:var(--chip);border-radius:14px}
-.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:14px;color:var(--soft);display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button{flex:1 1 auto;min-width:0;white-space:nowrap;padding:0 8px;min-height:40px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:13.5px;color:var(--soft);display:flex;align-items:center;justify-content:center;gap:6px}
 .seg button small{font-weight:500;font-size:12px;opacity:.8}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 </style>
@@ -129,7 +129,7 @@ svg.i{width:20px;height:20px;flex:none}
         <input id="q" type="search" placeholder="Buscar lugar, prato ou bairro" aria-label="Buscar"></label>
       <button class="fbtn rp" id="openFilters" aria-label="Filtros"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="lbl">Filtros</span><span class="badge" id="fcount" hidden></span></button>
     </div>
-    <div class="cats" id="cats" role="group" aria-label="Categorias"></div>
+    <div class="cats" id="cats" role="group" aria-label="Vibes"></div>
     <div class="seg" id="seg" role="group" aria-label="Já fui ou não"><button data-s="" aria-pressed="true">Todos<small></small></button><button data-s="novo" aria-pressed="false">Para conhecer<small></small></button><button data-s="fui" aria-pressed="false">Já conheci<small></small></button></div>
   </div>
 </div>
@@ -363,7 +363,7 @@ a.rhead{color:inherit;text-decoration:none}
         <div class="qopts" id="qOpts"></div>
       </section>
       <label class="f"><span>Nome</span><input type="text" id="fNome" maxlength="80" autocomplete="off"></label>
-      <fieldset class="f"><legend>Categoria</legend><small>Pode marcar mais de uma.</small><div class="opts" id="fCats"></div></fieldset>
+      <fieldset class="f"><legend>Vibe</legend><small>Pode marcar mais de uma.</small><div class="opts" id="fCats"></div></fieldset>
       <label class="f"><span>Descrição</span><textarea id="fDesc" maxlength="600" placeholder="O que servem, o clima do lugar, o que vale pedir"></textarea></label>
       <label class="f"><span>Bairro</span><input type="text" id="fBairro" list="bairros" maxlength="60" autocomplete="off"></label>
       <datalist id="bairros"></datalist>
@@ -417,9 +417,10 @@ a.rhead{color:inherit;text-decoration:none}
 const API="/api/locais",GAPI="/api/google";
 const LOCAL=Array.isArray(window.DURNENES_SEED);
 const LKEY="durnenes-local-v1";
-const CATS={trad:"Almoço e jantar",esp:"Especial",date:"Date",cafe:"Cafeteria",bar:"Barzinho",praia:"Praia",cultura:"Passeio e cultura"};
-const CATF={trad:"Almoço e jantar tradicional",esp:"Almoço e jantar especial",date:"Para date",cafe:"Cafeteria",bar:"Barzinho",praia:"Barraca de praia",cultura:"Passeio e cultura"};
-const TABS=[["all","Todos"],["fav","Favoritos"],["trad","Almoço e jantar"],["esp","Especial"],["date","Para date"],["cafe","Cafeterias"],["bar","Barzinhos"],["praia","Praia"],["cultura","Passeios"],["ind","Indicações"]];
+const CATS={trad:"Almoço e jantar",esp:"Especial",date:"Date",cafe:"Cafezinho",bar:"Mesa de bar",festa:"Sem limite",praia:"Praia",cultura:"Passeio"};
+const CATF={esp:"Romântica · lugar especial",date:"Romântica · para date",cafe:"Cafezinho da tarde",bar:"Mesa de bar (papo de bar)",festa:"Sem limite (samba, pista, festa)",trad:"Almoço e jantar",praia:"Praia (barraca)",cultura:"Passeio e cultura"};
+// Abas por vibe. "rom" junta Especial e Date.
+const TABS=[["all","Todos"],["fav","Favoritos"],["rom","💕 Romântica"],["cafe","☕ Cafezinho da tarde"],["bar","🍻 Mesa de bar"],["festa","🔥 Sem limite"],["trad","🍽️ Almoço e jantar"],["praia","🏖️ Praia"],["cultura","🎭 Passeio"],["ind","Indicações"]];
 const DAYS=[[1,"Seg"],[2,"Ter"],[3,"Qua"],[4,"Qui"],[5,"Sex"],[6,"Sáb"],[0,"Dom"]];
 const PRECOS=[["","Qualquer"],["a","Até R$ 60"],["b","R$ 60 a 100"],["c","Acima de R$ 100"]];
 const TODAY=new Date().getDay();
@@ -434,7 +435,7 @@ const norm=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase(
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g,()=>(Math.random()*16|0).toString(16)));
 const safeUrl=u=>/^https:\/\//.test(String(u||""))?u:null;
-const inTab=(x,t)=>t==="ind"?!!x.indicacao:x.indicacao?false:t==="all"?true:t==="fav"?!!x.favorito:t==="novo"?!!x.paraConhecer:x.categorias.includes(t);
+const inTab=(x,t)=>t==="ind"?!!x.indicacao:x.indicacao?false:t==="all"?true:t==="fav"?!!x.favorito:t==="rom"?x.categorias.some(c=>c==="esp"||c==="date"):t==="novo"?!!x.paraConhecer:x.categorias.includes(t);
 const SV={
 heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.4 3.8 4 7.3 4c2 0 3.6 1.1 4.7 2.7C13.1 5.1 14.7 4 16.7 4c3.5 0 5.7 3.4 4.5 6.7C19.5 15.4 12 20 12 20Z"/></svg>',
 star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>',
@@ -697,7 +698,7 @@ function openForm(x){
   $("fHor").value=x?.horario||"";$("fHH").value=x?.happyHour||"";$("fAnot").value=x?.anotacao||"";$("fObs").value=x?.observacao||"";$("fBusca").value=x?.buscaGoogle||"";
   $("fMin").value=x?.precoMin??"";$("fMax").value=x?.precoMax??"";
   $("fFav").checked=x?!!x.favorito:st.tab==="fav";$("fNovo").checked=x?!!x.paraConhecer:true;$("fCM").checked=!!x?.cafeDaManha;
-  const cats=x?x.categorias:(CATF[st.tab]?[st.tab]:[]);
+  const cats=x?x.categorias:(st.tab==="rom"?["date"]:CATF[st.tab]?[st.tab]:[]);
   boxes("#fCats").forEach(b=>b.checked=cats.includes(b.value));
   document.querySelectorAll("input[name=fNota]").forEach(i=>i.checked=i.value===String(x?.nota??""));
   const sem=x?!x.dias:false;$("fSemDias").checked=sem;
@@ -716,7 +717,7 @@ $("form").addEventListener("submit",async e=>{
     dias:$("fSemDias").checked?null:boxes("#fDias").filter(b=>b.checked).map(b=>+b.value),
     paraConhecer:$("fNovo").checked,cafeDaManha:$("fCM").checked,favorito:$("fFav").checked,nota:nv?+nv:null,anotacao:$("fAnot").value.trim(),observacao:$("fObs").value.trim(),buscaGoogle:$("fBusca").value.trim(),indicacao:editing?!!editing.indicacao:st.tab==="ind"};
   if(!body.nome)return err("Preencha o nome.");
-  if(!body.categorias.length)return err("Escolha pelo menos uma categoria.");
+  if(!body.categorias.length)return err("Escolha pelo menos uma vibe.");
   if(!body.bairro)return err("Preencha o bairro.");
   if(body.precoMin===null&&body.precoMax!==null)body.precoMin=body.precoMax;
   if(body.precoMax===null&&body.precoMin!==null)body.precoMax=body.precoMin;
@@ -735,7 +736,9 @@ let pendingPid=null,rec=null,heard=false;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function qMsg(m,bad){const q=$("qStatus");q.hidden=!m;q.textContent=m||"";q.classList.toggle("bad",!!bad)}
 const BAIRROS_FOR=["Aldeota","Meireles","Praia de Iracema","Varjota","Mucuripe","Cocó","Papicu","Centro","Benfica","Dionísio Torres","Fátima","Joaquim Távora","Parquelândia","Montese","Cidade dos Funcionários","Edson Queiroz","Guararapes","Água Fria","Messejana","Sapiranga","Cambeba","Praia do Futuro","Jacarecanga","Damas","Rodolfo Teófilo","José Bonifácio","Parangaba","Maraponga","Sabiaguaba","Luciano Cavalcante","Engenheiro Luciano Cavalcante","Salinas","Vicente Pinzón","Cais do Porto","Dunas","Manuel Dias Branco","De Lourdes","Passaré","Mondubim","Antônio Bezerra","Presidente Kennedy","Farias Brito","Monte Castelo","Álvaro Weyne","Barra do Ceará","São Gerardo","Bela Vista","Pici","Parque Manibura","Cidade 2000","Jardim das Oliveiras","Lagoa Redonda","Porto das Dunas"];
-const CAT_RX={bar:/\b(bar|barzinho|bares|boteco|botequim|pub|cervejaria|choperia|drinks?|happy hour|petiscos?)\b/,
+const CAT_RX={festa:/\b(samba|pagode|roda de samba|forro|pista|balada|festa|dancar|danca|dj|sem limite)\b/,
+  praia:/\b(praia|barraca|beach)\b/,
+  bar:/\b(bar|barzinho|bares|boteco|botequim|pub|cervejaria|choperia|drinks?|happy hour|petiscos?)\b/,
   cafe:/\b(cafe|cafes|cafeteria|cafezinho|padaria|brunch|doceria|confeitaria|cafe da manha)\b/,
   date:/\b(date|deite|deit|romantico|romantica|encontro|a dois|namorar|namoro|jantar a dois)\b/,
   esp:/\b(especial|sofisticado|sofisticada|chique|requintado|requintada|fine dining|alta gastronomia|comemorar|comemoracao|aniversario)\b/,
@@ -865,6 +868,7 @@ $("clear").addEventListener("click",()=>set({status:"",q:"",bairro:"",preco:"",d
 $("preview").hidden=!LOCAL;
 try{const s=JSON.parse(ls.get("durnenes-filtros2")||"null");if(s&&typeof s==="object")for(const k in DEF)if(k in s&&typeof s[k]===typeof DEF[k])st[k]=s[k]}catch(e){}
 if(st.tab==="novo"){st.tab="all";st.status="novo"}
+if(st.tab==="esp"||st.tab==="date")st.tab="rom";
 if(!TABS.some(t=>t[0]===st.tab))st.tab="all";
 load();
 }

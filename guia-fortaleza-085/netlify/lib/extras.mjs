@@ -468,4 +468,19 @@ export default [
       }
     },
   },
+  {
+    // 2026-12-09 (4): organização por vibe. "festa" = Sem limite (samba, pista, festa).
+    marca: "vibes-2026-12-09",
+    atualizar: {
+      "boteco cultural da angela": { addCategorias: ["festa"], removeCategorias: ["bar"] },
+      "arrumacao": { addCategorias: ["festa"], removeCategorias: ["bar"] },
+      "mormaco bar": { addCategorias: ["festa"], removeCategorias: ["bar"] },
+      "jass bar pista": { addCategorias: ["festa"], removeCategorias: ["bar"] },
+      "bulls beer house parquelandia": { addCategorias: ["festa"], removeCategorias: ["bar"] },
+      "bulls beer house aldeota": { addCategorias: ["festa"], removeCategorias: ["bar"] },
+      "trupizupe bar": { addCategorias: ["festa"], removeCategorias: ["bar"] },
+      "sao & salvo": { addCategorias: ["festa"] },
+      "orbita blue": { addCategorias: ["festa"] },
+    },
+  },
 ];
