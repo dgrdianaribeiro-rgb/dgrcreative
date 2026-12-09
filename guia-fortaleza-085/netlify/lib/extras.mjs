@@ -139,4 +139,193 @@ export default [
       paraConhecer: true, cafeDaManha: false, indicacao: true, anotacao, buscaGoogle,
     })),
   },
+  {
+    // 2026-12-09: o que ela já conheceu e o que ainda não.
+    marca: "conhecidos-2026-12-09",
+    atualizar: {
+      "boteco do murici": {
+        "paraConhecer": false
+      },
+      "budega do moli": {
+        "paraConhecer": false
+      },
+      "bar das luzes": {
+        "paraConhecer": false
+      },
+      "brikynn": {
+        "paraConhecer": false
+      },
+      "hey joe": {
+        "paraConhecer": false
+      },
+      "donkey head": {
+        "paraConhecer": false
+      },
+      "brewstone": {
+        "paraConhecer": false
+      },
+      "muvuco": {
+        "paraConhecer": false
+      },
+      "boteco cultural da angela": {
+        "paraConhecer": false
+      },
+      "bulls beer house parquelandia": {
+        "paraConhecer": false
+      },
+      "bulls beer house aldeota": {
+        "paraConhecer": false
+      },
+      "mormaco bar": {
+        "paraConhecer": false
+      },
+      "arrumacao": {
+        "paraConhecer": false
+      },
+      "estacao das artes": {
+        "paraConhecer": false
+      },
+      "el chancho": {
+        "paraConhecer": false
+      },
+      "foccacio": {
+        "paraConhecer": false
+      },
+      "enjoy sushi": {
+        "paraConhecer": false
+      },
+      "damaki": {
+        "paraConhecer": false
+      },
+      "bao": {
+        "paraConhecer": false
+      },
+      "the ribs": {
+        "paraConhecer": false
+      },
+      "parqfood": {
+        "paraConhecer": false
+      },
+      "merendeiro": {
+        "paraConhecer": false
+      },
+      "sao & salvo": {
+        "paraConhecer": false
+      },
+      "mar de rosas": {
+        "paraConhecer": false
+      },
+      "joa": {
+        "paraConhecer": false
+      },
+      "zio": {
+        "paraConhecer": false
+      },
+      "rio": {
+        "paraConhecer": false
+      },
+      "aki": {
+        "paraConhecer": false
+      },
+      "mammo": {
+        "paraConhecer": false
+      },
+      "oazo": {
+        "paraConhecer": false
+      },
+      "outback": {
+        "paraConhecer": false
+      },
+      "madero": {
+        "paraConhecer": false
+      },
+      "mayu": {
+        "paraConhecer": false
+      },
+      "aconchego": {
+        "paraConhecer": false
+      },
+      "atelier 1913": {
+        "paraConhecer": false
+      },
+      "bleecker": {
+        "paraConhecer": false
+      },
+      "colline": {
+        "paraConhecer": false
+      },
+      "jardins": {
+        "paraConhecer": false
+      },
+      "greta": {
+        "paraConhecer": false
+      },
+      "cultive": {
+        "paraConhecer": false
+      },
+      "la brasilerie": {
+        "paraConhecer": false
+      },
+      "matina": {
+        "paraConhecer": false
+      },
+      "paine": {
+        "paraConhecer": false
+      },
+      "sao luiz": {
+        "paraConhecer": false
+      },
+      "ze tropeiro": {
+        "paraConhecer": true
+      },
+      "vinho e ponto": {
+        "paraConhecer": true
+      },
+      "cantina tornatore": {
+        "paraConhecer": true
+      },
+      "amika": {
+        "paraConhecer": true
+      },
+      "velho ze": {
+        "paraConhecer": true
+      },
+      "trupizupe bar": {
+        "paraConhecer": true
+      },
+      "jass bar pista": {
+        "paraConhecer": true,
+        "addCategorias": [
+          "date"
+        ]
+      },
+      "espetinho da vila": {
+        "paraConhecer": false,
+        "addCategorias": [
+          "date"
+        ]
+      }
+    },
+  },
+  {
+    marca: "extras-2026-12-09-b",
+    ordem: 2026120960,
+    lugares: [
+      {
+        nome: "Simpatizo Amor de Bar",
+        categorias: ["bar", "cultura"],
+        descricao: "Barzinho com música ao vivo como atração principal, mesas ao ar livre, drinks autorais. Pet friendly e kids friendly.",
+        bairro: "Aldeota",
+        horario: "Qua–Qui shows 19h30 · Sex–Dom shows 18h30",
+        happyHour: null,
+        precoMin: null,
+        precoMax: null,
+        dias: [0, 3, 4, 5, 6],
+        paraConhecer: true,
+        cafeDaManha: false,
+        anotacao: "Rua Sabino Pires, 6. Couvert dos shows ~R$ 15 (2025). (85) 9624-4420 · @simpatizoamorbar",
+        buscaGoogle: "Simpatizo Amor de Bar, Aldeota",
+      },
+    ],
+  },
 ];

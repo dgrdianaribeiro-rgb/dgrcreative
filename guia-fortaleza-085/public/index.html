@@ -117,6 +117,10 @@ svg.i{width:20px;height:20px;flex:none}
 .cat[aria-pressed=true] small{color:var(--bg);opacity:.75}
 .cat.favc[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--onred)}
 .cat.favc[aria-pressed=true] small{color:var(--onred)}
+.seg{display:flex;gap:4px;padding:4px;margin-bottom:12px;background:var(--chip);border-radius:14px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:14px;color:var(--soft);display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button small{font-weight:500;font-size:12px;opacity:.8}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 </style>
 <div class="sticky">
   <div class="wrap">
@@ -126,6 +130,7 @@ svg.i{width:20px;height:20px;flex:none}
       <button class="fbtn rp" id="openFilters" aria-label="Filtros"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="lbl">Filtros</span><span class="badge" id="fcount" hidden></span></button>
     </div>
     <div class="cats" id="cats" role="group" aria-label="Categorias"></div>
+    <div class="seg" id="seg" role="group" aria-label="Já fui ou não"><button data-s="" aria-pressed="true">Todos<small></small></button><button data-s="novo" aria-pressed="false">Para conhecer<small></small></button><button data-s="fui" aria-pressed="false">Já conheci<small></small></button></div>
   </div>
 </div>
 
@@ -411,11 +416,11 @@ const LOCAL=Array.isArray(window.DURNENES_SEED);
 const LKEY="durnenes-local-v1";
 const CATS={trad:"Almoço e jantar",esp:"Especial",date:"Date",cafe:"Cafeteria",bar:"Barzinho",cultura:"Passeio e cultura"};
 const CATF={trad:"Almoço e jantar tradicional",esp:"Almoço e jantar especial",date:"Para date",cafe:"Cafeteria",bar:"Barzinho",cultura:"Passeio e cultura"};
-const TABS=[["all","Todos"],["fav","Favoritos"],["trad","Almoço e jantar"],["esp","Especial"],["date","Para date"],["cafe","Cafeterias"],["bar","Barzinhos"],["cultura","Passeios"],["novo","Para conhecer"],["ind","Indicações"]];
+const TABS=[["all","Todos"],["fav","Favoritos"],["trad","Almoço e jantar"],["esp","Especial"],["date","Para date"],["cafe","Cafeterias"],["bar","Barzinhos"],["cultura","Passeios"],["ind","Indicações"]];
 const DAYS=[[1,"Seg"],[2,"Ter"],[3,"Qua"],[4,"Qui"],[5,"Sex"],[6,"Sáb"],[0,"Dom"]];
 const PRECOS=[["","Qualquer"],["a","Até R$ 60"],["b","R$ 60 a 100"],["c","Acima de R$ 100"]];
 const TODAY=new Date().getDay();
-const DEF={tab:"all",q:"",bairro:"",preco:"",dia:-1,hh:false,favOnly:false,notaMin:0,ordem:"lista"};
+const DEF={status:"",tab:"all",q:"",bairro:"",preco:"",dia:-1,hh:false,favOnly:false,notaMin:0,ordem:"lista"};
 const st={...DEF};
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let D=[],loaded=false,editing=null,deleting=null,detailId=null,firstPaint=true;
@@ -519,7 +524,7 @@ const pick=x=>({nome:x.nome,categorias:x.categorias,descricao:x.descricao,bairro
 
 /* ---------- desenho da lista ---------- */
 function chrome(){
-  const G=D.filter(x=>!x.indicacao);const vals=[[G.filter(x=>!x.paraConhecer).length,"lugares"],[G.filter(x=>x.paraConhecer).length,"para conhecer"],[G.filter(x=>x.favorito).length,"favoritos"]];
+  const G=D.filter(x=>!x.indicacao);const vals=[[G.filter(x=>!x.paraConhecer).length,"já conheci"],[G.filter(x=>x.paraConhecer).length,"para conhecer"],[G.filter(x=>x.favorito).length,"favoritos"]];
   $("kpis").innerHTML=vals.map(([n,l])=>`<div class="kpi"><b>${n}</b>${l}</div>`).join("");
   [...$("kpis").querySelectorAll("b")].forEach((b,i)=>countUp(b,vals[i][0]));
   $("cats").innerHTML=TABS.map(([k,l])=>`<button class="cat${k==="fav"?" favc":""}" data-t="${k}" aria-pressed="${k===st.tab}">${l}<small>${D.filter(x=>inTab(x,k)).length}</small></button>`).join("");
@@ -562,6 +567,7 @@ function render(animate=true){
   const q=norm(st.q.trim());
   let r=D.filter(x=>{
     if(!inTab(x,st.tab))return false;
+    if(st.status==="novo"&&!x.paraConhecer||st.status==="fui"&&x.paraConhecer)return false;
     if(q&&!norm(x.nome+" "+x.descricao+" "+x.bairro+" "+(x.anotacao||"")).includes(q))return false;
     if(st.bairro&&x.bairro!==st.bairro)return false;
     const m=(x.precoMin+x.precoMax)/2;
@@ -577,6 +583,8 @@ function render(animate=true){
   const mid=(x,d)=>temPreco(x)?x.precoMin+x.precoMax:d;
   const S={az:(a,b)=>a.nome.localeCompare(b.nome,"pt"),barato:(a,b)=>mid(a,1e9)-mid(b,1e9),caro:(a,b)=>mid(b,-1)-mid(a,-1),nota:(a,b)=>(b.nota||0)-(a.nota||0)||a.ordem-b.ordem};
   if(S[st.ordem])r=[...r].sort(S[st.ordem]);
+  const base=D.filter(x=>inTab(x,st.tab));
+  [...$("seg").children].forEach(b=>b.querySelector("small").textContent=b.dataset.s==="novo"?base.filter(x=>x.paraConhecer).length:b.dataset.s==="fui"?base.filter(x=>!x.paraConhecer).length:base.length);
   const n=activeFilters();$("fcount").hidden=!n;$("fcount").textContent=n;
   $("clear").hidden=!(n||st.q);
   $("count").textContent=r.length===1?"1 lugar":`${r.length} lugares`;
@@ -585,6 +593,7 @@ function render(animate=true){
 }
 function sync(){
   document.querySelectorAll("#cats .cat").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===st.tab));
+  document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===st.status));
   $("q").value=st.q;$("bairro").value=st.bairro;$("ordem").value=st.ordem;$("hh").checked=st.hh;$("favOnly").checked=st.favOnly;
   const setR=(name,v)=>document.querySelectorAll(`input[name=${name}]`).forEach(i=>i.checked=i.value===String(v));
   setR("preco",st.preco);setR("dia",st.dia);setR("notaMin",st.notaMin);
@@ -842,13 +851,15 @@ $("q").addEventListener("input",e=>set({q:e.target.value}));
 $("bairro").addEventListener("change",e=>set({bairro:e.target.value}));
 $("ordem").addEventListener("change",e=>set({ordem:e.target.value}));
 $("hh").addEventListener("change",e=>set({hh:e.target.checked}));
+$("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)set({status:b.dataset.s})});
 $("favOnly").addEventListener("change",e=>set({favOnly:e.target.checked}));
 $("dFilters").addEventListener("change",e=>{const i=e.target;if(i.name==="preco")set({preco:i.value});if(i.name==="dia")set({dia:+i.value});if(i.name==="notaMin")set({notaMin:+i.value})});
 $("fReset").addEventListener("click",()=>set({bairro:"",preco:"",dia:-1,hh:false,favOnly:false,notaMin:0,ordem:"lista"}));
-$("clear").addEventListener("click",()=>set({q:"",bairro:"",preco:"",dia:-1,hh:false,favOnly:false,notaMin:0}));
+$("clear").addEventListener("click",()=>set({status:"",q:"",bairro:"",preco:"",dia:-1,hh:false,favOnly:false,notaMin:0}));
 
 $("preview").hidden=!LOCAL;
 try{const s=JSON.parse(ls.get("durnenes-filtros2")||"null");if(s&&typeof s==="object")for(const k in DEF)if(k in s&&typeof s[k]===typeof DEF[k])st[k]=s[k]}catch(e){}
+if(st.tab==="novo"){st.tab="all";st.status="novo"}
 if(!TABS.some(t=>t[0]===st.tab))st.tab="all";
 load();
 }

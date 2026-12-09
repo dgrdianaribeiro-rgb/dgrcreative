@@ -84,8 +84,24 @@ async function listAll(s) {
   for (const lote of EXTRAS) {
     const { modified } = await s.set("meta/" + lote.marca, new Date().toISOString(), { onlyIfNew: true });
     if (!modified) continue;
+    if (lote.atualizar) {
+      // Atualiza lugares já existentes pelo nome, mexendo só nos campos indicados.
+      const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+      const atuais = (await Promise.all(blobs.map((b) => s.get(b.key, { type: "json" }).then((v) => v && [b.key, v])))).filter(Boolean);
+      await Promise.all(
+        atuais.map(([key, v]) => {
+          const p = lote.atualizar[norm(v.nome)];
+          if (!p) return null;
+          const novo = { ...v };
+          if ("paraConhecer" in p) novo.paraConhecer = p.paraConhecer;
+          if (p.addCategorias) novo.categorias = [...new Set([...(v.categorias || []), ...p.addCategorias])];
+          return s.setJSON(key, novo);
+        })
+      );
+      continue;
+    }
     await Promise.all(
-      lote.lugares.map((x, i) => {
+      (lote.lugares || []).map((x, i) => {
         const id = crypto.randomUUID();
         return s.setJSON(PREFIX + id, { favorito: false, nota: null, anotacao: "", indicacao: false, ...x, id, ordem: lote.ordem + i });
       })
