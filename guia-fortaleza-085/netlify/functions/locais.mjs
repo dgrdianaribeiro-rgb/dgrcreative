@@ -28,7 +28,7 @@ const junta = (u, item, marca) => ({ ...item, ...padrao(u, item), ...(marca || {
 // Cada local fica numa chave própria ("locais/<id>"), assim duas pessoas
 // editando lugares diferentes ao mesmo tempo não apagam o trabalho uma da outra.
 const PREFIX = "locais/";
-const CATS = ["trad", "esp", "date", "cafe", "bar", "festa", "praia", "cultura"];
+const CATS = ["trad", "esp", "date", "cafe", "bar", "festa", "praia", "cultura", "excl"];
 // O que o lugar serve (sushi, churrasco...). Campo comum a todas as contas.
 const COMIDAS = ["sushi", "carnes", "burger", "pizza", "massas", "regional", "mar", "asia", "mexicana", "contemp", "petisco", "espetinho", "cafe", "drinks", "cerveja", "vinho"];
 
@@ -120,10 +120,12 @@ async function listAll(s) {
           const p = lote.atualizar[norm(v.nome)];
           if (!p) return null;
           if (p.remover) return s.delete(key);
-          const { addCategorias, removeCategorias, obsDe, ...campos } = p;
+          const { addCategorias, removeCategorias, obsDe, obsMais, ...campos } = p;
           const novo = { ...v, ...campos };
           // Texto que eu (Claude) escrevi em "anotação" vira "observação"; se ela já mudou, fica como está.
           if (obsDe && v.anotacao === obsDe && !v.observacao) { novo.observacao = obsDe; novo.anotacao = ""; }
+          // Acrescenta uma frase à observação sem apagar o que já está lá.
+          if (obsMais && !String(novo.observacao || "").includes(obsMais)) novo.observacao = [novo.observacao, obsMais].filter(Boolean).join(" ");
           if (addCategorias) novo.categorias = [...new Set([...(v.categorias || []), ...addCategorias])];
           if (removeCategorias) novo.categorias = novo.categorias.filter((c) => !removeCategorias.includes(c));
           return s.setJSON(key, novo);
@@ -164,7 +166,7 @@ export default async (req) => {
       if (req.method !== "GET") return json({ erro: "Visitante só pode olhar a lista." }, 403);
       // Só os lugares do guia, sem nada pessoal (já conheci, favoritos, notas, anotações).
       const itens = await listAll(s);
-      return json(itens.filter((x) => !x.indicacao).map((x) => ({ ...x, paraConhecer: false, favorito: false, nota: null, anotacao: "", indicacao: false })));
+      return json(itens.filter((x) => !x.indicacao && !(x.categorias || []).includes("excl")).map((x) => ({ ...x, paraConhecer: false, favorito: false, nota: null, anotacao: "", indicacao: false })));
     }
 
     if (req.method === "GET") {

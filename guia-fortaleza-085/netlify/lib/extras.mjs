@@ -649,4 +649,12 @@ export default [
       },
     ],
   },
+  {
+    marca: "exclusivos-2026-12-10",
+    // Locais Exclusivos: os lugares da Diana e da Ester. Visitante não vê.
+    atualizar: {
+      "boteco do murici": { addCategorias: ["excl"], obsMais: "Local exclusivo: Diana e Ester." },
+      "mar de rosas": { addCategorias: ["excl"], obsMais: "Local exclusivo: Diana e Ester." },
+    },
+  },
 ];

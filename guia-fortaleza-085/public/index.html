@@ -492,10 +492,10 @@ a.rhead{color:inherit;text-decoration:none}
 const API="/api/locais",GAPI="/api/google";
 const LOCAL=Array.isArray(window.DURNENES_SEED);
 const LKEY="durnenes-local-v1";
-const CATS={trad:"Almoço e jantar",esp:"Especial",date:"Date",cafe:"Cafezinho",bar:"Mesa de bar",festa:"Sem limite",praia:"Praia",cultura:"Passeio"};
-const CATF={esp:"Romântica · lugar especial",date:"Romântica · para date",cafe:"Cafezinho da tarde",bar:"Mesa de bar (papo de bar)",festa:"Sem limite (samba, pista, festa)",trad:"Almoço e jantar",praia:"Praia (barraca)",cultura:"Passeio e cultura"};
+const CATS={trad:"Almoço e jantar",esp:"Especial",date:"Date",cafe:"Cafezinho",bar:"Mesa de bar",festa:"Sem limite",praia:"Praia",cultura:"Passeio",excl:"💖 Exclusivo"};
+const CATF={esp:"Romântica · lugar especial",date:"Romântica · para date",cafe:"Cafezinho da tarde",bar:"Mesa de bar (papo de bar)",festa:"Sem limite (samba, pista, festa)",trad:"Almoço e jantar",praia:"Praia (barraca)",cultura:"Passeio e cultura",excl:"💖 Local exclusivo (Diana e Ester)"};
 // Abas por vibe. "rom" junta Especial e Date.
-const TABS=[["all","Todos"],["fav","Favoritos"],["rom","💕 Romântica"],["cafe","☕ Cafezinho da tarde"],["bar","🍻 Mesa de bar"],["festa","🔥 Sem limite"],["trad","🍽️ Almoço e jantar"],["praia","🏖️ Praia"],["cultura","🎭 Passeio"],["ind","Indicações"]];
+const TABS=[["all","Todos"],["fav","Favoritos"],["excl","💖 Locais Exclusivos"],["rom","💕 Romântica"],["cafe","☕ Cafezinho da tarde"],["bar","🍻 Mesa de bar"],["festa","🔥 Sem limite"],["trad","🍽️ Almoço e jantar"],["praia","🏖️ Praia"],["cultura","🎭 Passeio"],["ind","Indicações"]];
 // O que cada lugar serve. A ordem aqui é a ordem dos botões.
 const COM=[["sushi","🍣","Japonês e sushi"],["carnes","🥩","Churrasco e carnes"],["burger","🍔","Hambúrguer"],["pizza","🍕","Pizza"],["massas","🍝","Italiano e massas"],["regional","🍲","Comida regional"],["mar","🦐","Peixes e frutos do mar"],["asia","🥢","Asiática e coreana"],["mexicana","🌮","Mexicana"],["contemp","🍽️","Contemporânea"],["petisco","🍟","Petiscos"],["espetinho","🍢","Espetinho"],["cafe","☕","Café e doces"],["drinks","🍸","Drinks"],["cerveja","🍺","Cerveja artesanal"],["vinho","🍷","Vinhos"]];
 const COMF=Object.fromEntries(COM.map(([k,e,l])=>[k,e+" "+l]));
@@ -720,7 +720,7 @@ function chrome(){
   const G=D.filter(x=>!x.indicacao);const vals=[[G.filter(x=>!x.paraConhecer).length,"já conheci"],[G.filter(x=>x.paraConhecer).length,"para conhecer"],[G.filter(x=>x.favorito).length,"favoritos"]];
   $("kpis").innerHTML=vals.map(([n,l])=>`<div class="kpi"><b>${n}</b>${l}</div>`).join("");
   [...$("kpis").querySelectorAll("b")].forEach((b,i)=>countUp(b,vals[i][0]));
-  $("cats").innerHTML=TABS.filter(([k])=>!(GUEST()&&(k==="fav"||k==="ind"))).map(([k,l])=>`<button class="cat${k==="fav"?" favc":""}" data-t="${k}" aria-pressed="${k===st.tab}">${l}<small>${D.filter(x=>inTab(x,k)).length}</small></button>`).join("");
+  $("cats").innerHTML=TABS.filter(([k])=>!(GUEST()&&(k==="fav"||k==="ind"||k==="excl"))).map(([k,l])=>`<button class="cat${k==="fav"?" favc":""}" data-t="${k}" aria-pressed="${k===st.tab}">${l}<small>${D.filter(x=>inTab(x,k)).length}</small></button>`).join("");
   const bs=[...new Set(D.map(x=>x.bairro))].sort((a,b)=>a.localeCompare(b,"pt"));
   if(st.bairro&&!bs.includes(st.bairro))st.bairro="";
   $("bairro").innerHTML=`<option value="">Todos os bairros</option>`+bs.map(b=>`<option>${esc(b)}</option>`).join("");
