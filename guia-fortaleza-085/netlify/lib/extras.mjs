@@ -657,4 +657,18 @@ export default [
       "mar de rosas": { addCategorias: ["excl"], obsMais: "Local exclusivo: Diana e Ester." },
     },
   },
+  {
+    marca: "extras-2026-12-14",
+    ordem: 2026121400,
+    lugares: [
+      {
+        nome: "Tropicanos Bar", categorias: ["bar", "date"], comidas: ["drinks", "petisco"],
+        descricao: "Bar latino de decoração colorida e clima descontraído, com drinks autorais e comida de bar a preço bom. Famoso pelo drink \"Tô na Fossa\", servido num cano de PVC com tampa de ralo.",
+        bairro: "Aldeota", horario: "Ter–Qui 17h–0h (confirmar no Instagram)", happyHour: null, precoMin: null, precoMax: null, dias: [2, 3, 4],
+        paraConhecer: true, cafeDaManha: false, anotacao: "",
+        observacao: "Rua João Carvalho, 785. Instagram @somos.tropicanos. Uma fonte fala em reserva antecipada; horário pode estar desatualizado. Mesmos sócios do Boteco do Murici.",
+        buscaGoogle: "Tropicanos Bar, Aldeota, Fortaleza",
+      },
+    ],
+  },
 ];
