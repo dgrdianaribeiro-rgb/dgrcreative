@@ -136,6 +136,14 @@ svg.i{width:20px;height:20px;flex:none}
 .badge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--red);color:var(--onred);font-size:12px;font-weight:700;display:inline-grid;place-items:center;animation:pop .35s var(--ease)}
 .cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
+.rowwrap{position:relative}
+.scb{position:absolute;top:0;height:40px;width:58px;border:0;padding:0;display:flex;align-items:center;cursor:pointer;z-index:2}
+.scb span{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;line-height:1;padding-bottom:3px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.scb[hidden]{display:none}
+.scl{left:-2px;justify-content:flex-start;background:linear-gradient(90deg,var(--bg) 55%,transparent)}
+.scr{right:-2px;justify-content:flex-end;background:linear-gradient(270deg,var(--bg) 55%,transparent)}
+.rowwrap:has(.foods) .scb{top:2px;height:36px}
+.cats.drag,.foods.drag{cursor:grabbing;user-select:none}
 .tag.ind{background:#2f6b4f;color:#fff}
 .btn.addg{min-height:40px;padding:0 14px;font-size:14px;margin-right:4px}
 .cat{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:6px}
@@ -167,8 +175,8 @@ svg.i{width:20px;height:20px;flex:none}
         <input id="q" type="search" placeholder="Buscar lugar, prato ou bairro" aria-label="Buscar"></label>
       <button class="fbtn rp" id="openFilters" aria-label="Filtros"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="lbl">Filtros</span><span class="badge" id="fcount" hidden></span></button>
     </div>
-    <div class="cats" id="cats" role="group" aria-label="Vibes"></div>
-    <div class="foods" id="foods" role="group" aria-label="O que comer"></div>
+    <div class="rowwrap"><div class="cats" id="cats" role="group" aria-label="Vibes"></div><button class="scb scl" data-row="cats" aria-label="Ver vibes anteriores" hidden><span>‹</span></button><button class="scb scr" data-row="cats" aria-label="Ver mais vibes" hidden><span>›</span></button></div>
+    <div class="rowwrap"><div class="foods" id="foods" role="group" aria-label="O que comer"></div><button class="scb scl" data-row="foods" aria-label="Ver comidas anteriores" hidden><span>‹</span></button><button class="scb scr" data-row="foods" aria-label="Ver mais comidas" hidden><span>›</span></button></div>
     <div class="seg" id="seg" role="group" aria-label="Já fui ou não"><button data-s="" aria-pressed="true">Todos<small></small></button><button data-s="novo" aria-pressed="false">Para conhecer<small></small></button><button data-s="fui" aria-pressed="false">Já conheci<small></small></button></div>
   </div>
 </div>
@@ -804,6 +812,21 @@ function sync(){
   const setR=(name,v)=>document.querySelectorAll(`input[name=${name}]`).forEach(i=>i.checked=i.value===String(v));
   setR("preco",st.preco);setR("dia",st.dia);setR("notaMin",st.notaMin);
 }
+/* setinhas e arrastar nas fileiras de vibes e comidas */
+function setas(id){const el=$(id),w=el.parentElement,l=w.querySelector(".scl"),r=w.querySelector(".scr");
+  const max=el.scrollWidth-el.clientWidth;l.hidden=el.scrollLeft<4;r.hidden=el.scrollLeft>=max-4}
+["cats","foods"].forEach(id=>{const el=$(id);
+  el.addEventListener("scroll",()=>setas(id),{passive:true});
+  new MutationObserver(()=>setas(id)).observe(el,{childList:true});
+  el.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&el.scrollWidth>el.clientWidth){el.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+  let x0=null,s0=0,moveu=false;
+  el.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;x0=e.clientX;s0=el.scrollLeft;moveu=false});
+  addEventListener("pointermove",e=>{if(x0===null)return;const dx=e.clientX-x0;if(Math.abs(dx)>5){moveu=true;el.classList.add("drag")}if(moveu)el.scrollLeft=s0-dx});
+  addEventListener("pointerup",()=>{x0=null;setTimeout(()=>el.classList.remove("drag"),0)});
+  el.addEventListener("click",e=>{if(moveu){e.stopPropagation();e.preventDefault();moveu=false}},true);
+});
+document.querySelectorAll(".scb").forEach(b=>b.addEventListener("click",()=>{const el=$(b.dataset.row);el.scrollBy({left:(b.classList.contains("scr")?1:-1)*el.clientWidth*.7,behavior:REDUCED?"auto":"smooth"})}));
+addEventListener("resize",()=>{setas("cats");setas("foods")});
 function set(p){Object.assign(st,p);sync();render(true);ls.set("durnenes-filtros2",JSON.stringify(st))}
 function refresh(){chrome();sync();render(false);if(detailId&&$("dDetail").open)paintDetail(false)}
 
