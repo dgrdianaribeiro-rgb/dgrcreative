@@ -706,6 +706,21 @@ const EXTRAS = [
     soSeFaltar: true,
     lugares: [],
   },
+  {
+    marca: "extras-2026-12-15-c",
+    ordem: 2026121530,
+    soSeFaltar: true,
+    lugares: [
+      {
+        nome: "Déia do Caranguejo", categorias: ["trad", "bar"], comidas: ["mar", "regional"],
+        descricao: "Caranguejo e sabor regional à beira da lagoa.",
+        bairro: "São Gerardo", horario: "Qua–Dom 12h–22h", happyHour: null, precoMin: null, precoMax: null, dias: [0, 3, 4, 5, 6],
+        paraConhecer: true, cafeDaManha: false, anotacao: "",
+        observacao: "Rua Maria Bandeira, 106. Cardápio digital: canva.link/jz222ga87nmwzpx",
+        buscaGoogle: "Déia do Caranguejo, São Gerardo, Fortaleza",
+      },
+    ],
+  },
 ];
 // O lote "garante" reaproveita os lugares dos lotes de 15/12.
 EXTRAS.find((l) => l.marca === "garante-2026-12-15").lugares = EXTRAS
