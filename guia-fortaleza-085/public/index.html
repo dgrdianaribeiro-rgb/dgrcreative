@@ -127,6 +127,31 @@ svg.i{width:20px;height:20px;flex:none}
 .faq summary::after{content:"+";font-size:22px;line-height:1;color:var(--red)}
 .faq details[open] summary::after{content:"–"}
 .faq details p{margin:0 0 15px;color:var(--soft);line-height:1.5}
+.npsrow{display:grid;grid-template-columns:repeat(11,1fr);gap:5px}
+.npsrow label{position:relative}
+.npsrow input{position:absolute;opacity:0;pointer-events:none}
+.npsrow span{display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:15px;cursor:pointer}
+.npsrow label:nth-child(-n+7) input:checked+span{background:#C0281E;border-color:#C0281E;color:#fff}
+.npsrow label:nth-child(n+8):nth-child(-n+9) input:checked+span{background:#C98A16;border-color:#C98A16;color:#fff}
+.npsrow label:nth-child(n+10) input:checked+span{background:#2f6b4f;border-color:#2f6b4f;color:#fff}
+.npsleg{display:flex;justify-content:space-between;font-size:12.5px;color:var(--soft);margin-top:4px}
+.avb{display:none}
+.guest .avb{display:inline-flex}
+.npsbox{border:1.5px solid var(--line);border-radius:18px;background:var(--surface);padding:16px}
+.npsbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.npsbig b{font-family:Unbounded,sans-serif;font-size:34px}
+.npsbar{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:10px 0 6px;background:var(--chip)}
+.npsbar i{display:block}
+.npsleg2{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+.npsleg2 span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+.avi{border-top:1px solid var(--line);padding:12px 0}
+.avi:first-child{border-top:0}
+.avi .nt{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;border-radius:8px;color:#fff;font-weight:800;font-size:14px;margin-right:8px}
+.avi p{margin:6px 0 0;line-height:1.45}
+.avi small{color:var(--soft)}
+.npsl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;cursor:pointer}
+.npsl .sc{flex:none;min-width:54px;text-align:center;font-family:Unbounded,sans-serif;font-weight:700;font-size:18px;padding:6px 8px;border-radius:12px;color:#fff}
+.npsl small{display:block;color:var(--soft)}
 .sug .tipo{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--chip);margin-bottom:4px}
 .top h1{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.05}
 .top p{margin:2px 0 0;font-size:15px;opacity:.9}
@@ -142,7 +167,7 @@ svg.i{width:20px;height:20px;flex:none}
       <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 80a38 38 0 0 1 76 0"/><circle cx="60" cy="37" r="5"/><path d="M12 86h96M28 95h64"/></svg>
       <div><h1 class="disp">Guia Fortaleza 085</h1><p>Restaurantes, cafés, bares e passeios</p></div>
     </div>
-    <div class="hbtn2"><button class="userb rp" id="sugBtn" hidden>💡 Indicar um lugar</button><button class="userb rp" id="caixaBtn" hidden aria-label="Caixa de indicações e sugestões">📬 Caixa<span id="caixaN"></span></button><button class="userb rp" id="ajudaBtn">❔ Ajuda</button><button class="userb rp" id="userBtn" hidden aria-label="Minha conta"></button></div>
+    <div class="hbtn2"><button class="userb rp" id="sugBtn" hidden>💡 Indicar um lugar</button><button class="userb rp" id="caixaBtn" hidden aria-label="Caixa de indicações e sugestões">📬 Caixa<span id="caixaN"></span></button><button class="userb rp" id="npsBtn" hidden>📊 NPS</button><button class="userb rp" id="ajudaBtn">❔ Ajuda</button><button class="userb rp" id="userBtn" hidden aria-label="Minha conta"></button></div>
     <div class="kpis" id="kpis"></div>
   </div>
 </header>
@@ -478,11 +503,11 @@ a.rhead{color:inherit;text-decoration:none}
       <div class="err" id="loginErr" hidden></div>
       <div id="lgEscolha">
         <p class="hint" style="margin:0 0 12px">Como você quer entrar?</p>
-        <button type="button" class="lgopt dona rp" id="lgDonaBtn"><span class="lgi">🔑</span><span><b>Entrar como proprietária</b><small>Diana ou Ester, com senha</small></span></button>
+        <button type="button" class="lgopt dona rp" id="lgDonaBtn"><span class="lgi">🔑</span><span><b>Entrar como proprietária</b><small>Para as donas do guia, com senha</small></span></button>
         <button type="button" class="lgopt rp" id="visOk"><span class="lgi">👀</span><span><b>Entrar como visitante</b><small>Ver os lugares e mandar indicações, sem senha</small></span></button>
       </div>
       <div id="lgDona" hidden style="display:none">
-      <fieldset class="f"><legend>Quem é você?</legend><div class="who" id="who"><label><input type="radio" name="who" value="diana"><span><img class="av" data-av="diana" alt="">Diana</span></label><label><input type="radio" name="who" value="ester"><span><img class="av" data-av="ester" alt="">Ester</span></label></div></fieldset>
+      <fieldset class="f"><legend>Toque na sua foto</legend><div class="who" id="who"><label><input type="radio" name="who" value="diana"><span><img class="av" data-av="diana" alt="">Diana</span></label><label><input type="radio" name="who" value="ester"><span><img class="av" data-av="ester" alt="">Ester</span></label></div></fieldset>
       <p class="hint" id="loginHint" hidden></p>
       <label class="f"><span>Senha</span><input type="password" id="loginSenha" autocomplete="current-password" maxlength="100"></label>
       <label class="f" id="loginConfWrap" hidden><span>Repita a senha</span><input type="password" id="loginConf" autocomplete="new-password" maxlength="100"></label>
@@ -536,14 +561,15 @@ a.rhead{color:inherit;text-decoration:none}
     <div class="grab"></div>
     <header><h3 class="disp" id="faqTitle">Dúvidas frequentes</h3><button type="button" class="ib rp" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
     <div class="body faq">
-      <details><summary>O que é o Guia Fortaleza 085?</summary><p>Um guia pessoal de restaurantes, cafés, bares e passeios em Fortaleza, organizado por vibe. Ele é cuidado pela Diana e pela Ester, e quem é convidado pode visitar.</p></details>
-      <details><summary>Qual a diferença entre proprietária e visitante?</summary><p>As proprietárias (Diana e Ester) entram com senha e marcam o que já conheceram, favoritos, notas e anotações. O visitante entra sem senha, vê a lista de lugares e pode mandar indicações e sugestões.</p></details>
+      <details><summary>O que é o Guia Fortaleza 085?</summary><p>Um guia pessoal de restaurantes, cafés, bares e passeios em Fortaleza, organizado por vibe. Ele tem duas donas, e quem recebe o link pode visitar.</p></details>
+      <details><summary>Qual a diferença entre proprietária e visitante?</summary><p>As proprietárias entram com senha e marcam o que já conheceram, favoritos, notas e anotações. O visitante entra sem senha, vê a lista de lugares e pode mandar indicações e sugestões.</p></details>
       <details><summary>Como entro como visitante?</summary><p>Na tela de entrada, toque em “Entrar como visitante”. Não precisa de senha nem de cadastro.</p></details>
       <details><summary>O que o visitante consegue fazer?</summary><p>Ver todos os lugares do guia, buscar, filtrar por vibe, bairro, preço, dia e pelo que quer comer, abrir os detalhes de cada lugar, indicar um lugar novo e sugerir melhorias. Ele não vê as marcações, notas e anotações das proprietárias.</p></details>
-      <details><summary>Como indico um lugar?</summary><p>Toque em “💡 Indicar um lugar” no topo, escreva o nome, o bairro (se souber) e por que vale a pena. A indicação chega para a Diana, que confere e coloca no guia.</p></details>
+      <details><summary>Como indico um lugar?</summary><p>Toque em “💡 Indicar um lugar” no topo, escreva o nome, o bairro (se souber) e por que vale a pena. A indicação chega para as donas do guia, que conferem e colocam na lista.</p></details>
       <details><summary>O que são as vibes?</summary><p>São jeitos de escolher pelo clima do rolê: 💕 Romântica, ☕ Cafezinho da tarde, 🍻 Mesa de bar, 🔥 Sem limite (samba, pista, festa), 🍽️ Almoço e jantar, 🏖️ Praia e 🎭 Passeio.</p></details>
       <details><summary>Como filtro pelo que quero comer?</summary><p>Use a fileira “Comer:” logo abaixo das vibes (sushi, churrasco, pizza, frutos do mar…). Toque de novo para tirar o filtro. Se a fileira não couber na tela, use as setinhas › e ‹ ou deslize para o lado.</p></details>
       <details><summary>Como coloco o guia na tela inicial do celular?</summary><p>iPhone: abra o link no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”. Android: abra no Chrome, toque nos três pontinhos e escolha “Adicionar à tela inicial” ou “Instalar app”.</p></details>
+      <details><summary>Posso contar o que achei de um lugar?</summary><p>Pode! Abra o lugar e toque em “⭐ Avaliar este lugar”. Dê uma nota de 0 a 10 e conte o que achou e do que mais gostou. Só as donas do guia veem as avaliações.</p></details>
       <details><summary>Os horários e preços estão sempre certos?</summary><p>A gente pesquisa antes de colocar, mas os lugares mudam. Confira no Instagram do lugar antes de ir, principalmente horário e reserva.</p></details>
       <details><summary>Esqueci minha senha. E agora?</summary><p>Só para as proprietárias: avise quem cuida do guia para zerar a senha. No próximo acesso você cria uma nova, e suas marcações continuam lá.</p></details>
       <details><summary>Como troco minha foto?</summary><p>Só para as proprietárias: toque no seu nome no topo (Minha conta) e em “📷 Trocar foto”.</p></details>
@@ -563,6 +589,29 @@ a.rhead{color:inherit;text-decoration:none}
     </div>
     <footer><button type="submit" class="btn pri rp" id="melOk" style="width:100%">Enviar sugestão</button></footer>
   </form>
+</dialog>
+
+<dialog id="dAval" aria-labelledby="avTitle">
+  <form class="sheet" id="avForm" novalidate>
+    <header><h3 class="disp" id="avTitle">Avaliar</h3><button type="button" class="ib rp" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="body">
+      <div class="err" id="avErr" hidden></div>
+      <fieldset class="f"><legend>De 0 a 10, quanto você indicaria este lugar para um amigo?</legend><div class="npsrow" id="avNota"></div><div class="npsleg"><span>0 · Não indicaria</span><span>10 · Indicaria muito</span></div></fieldset>
+      <label class="f"><span>O que você achou?</span><textarea id="avAchou" maxlength="600" placeholder="Comida, atendimento, preço, ambiente..."></textarea></label>
+      <label class="f"><span>Do que mais gostou? Por que indicaria?</span><textarea id="avGostou" maxlength="600" placeholder="O prato que vale pedir, o clima, a vista..."></textarea></label>
+      <label class="f"><span>Seu nome (opcional)</span><input type="text" id="avQuem" maxlength="40" autocomplete="name"></label>
+      <p class="hint" style="margin:0">Só as donas do guia veem as avaliações.</p>
+    </div>
+    <footer><button type="submit" class="btn pri rp" id="avOk" style="width:100%">Enviar avaliação</button></footer>
+  </form>
+</dialog>
+
+<dialog id="dNps" aria-labelledby="npsTitle">
+  <div class="sheet">
+    <div class="grab"></div>
+    <header><h3 class="disp" id="npsTitle">Avaliações e NPS</h3><button type="button" class="ib rp" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="body" id="npsBody"></div>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
@@ -655,7 +704,7 @@ async function authInfo(){
   try{const r=await fetch("/api/auth",{cache:"no-store",headers:tok()});const j=await r.json();temSenha=j.temSenha||{};FOTOS=j.fotos||{};pintaFotos();return j.usuario||null}catch(e){return ME}
 }
 const tok=()=>{const t=ls.get(SKEY);return t?{authorization:"Bearer "+t}:{}};
-function setMe(u,soFoto){if(soFoto){const dona=u&&u!=="visitante";$("userBtn").innerHTML=(dona?`<img class="uav" src="${esc(fotoDe(u))}" alt="">`:"")+esc(NOMES[u])+" ▾";return}ME=u;$("userBtn").hidden=!u;$("sugBtn").hidden=!u||u==="diana";$("caixaBtn").hidden=u!=="diana";if(u==="diana")loadCaixa();const dona=u&&u!=="visitante";$("userBtn").classList.toggle("hasav",!!dona);$("userBtn").innerHTML=u?(dona?`<img class="uav" src="${esc(fotoDe(u))}" alt="">`:"")+esc(NOMES[u])+" ▾":"";document.body.classList.toggle("guest",u==="visitante");if(u==="visitante"){if(st.tab==="fav"||st.tab==="ind")st.tab="all";st.status="";st.favOnly=false;st.notaMin=0}}
+function setMe(u,soFoto){if(soFoto){const dona=u&&u!=="visitante";$("userBtn").innerHTML=(dona?`<img class="uav" src="${esc(fotoDe(u))}" alt="">`:"")+esc(NOMES[u])+" ▾";return}ME=u;$("userBtn").hidden=!u;$("sugBtn").hidden=!u||u==="diana";$("caixaBtn").hidden=u!=="diana";if(u==="diana")loadCaixa();$("npsBtn").hidden=!(u==="diana"||u==="ester");if(u==="diana"||u==="ester")loadAval();const dona=u&&u!=="visitante";$("userBtn").classList.toggle("hasav",!!dona);$("userBtn").innerHTML=u?(dona?`<img class="uav" src="${esc(fotoDe(u))}" alt="">`:"")+esc(NOMES[u])+" ▾":"";document.body.classList.toggle("guest",u==="visitante");if(u==="visitante"){if(st.tab==="fav"||st.tab==="ind")st.tab="all";st.status="";st.favOnly=false;st.notaMin=0}}
 function loginHint(){
   const u=document.querySelector("input[name=who]:checked")?.value;
   const nova=u&&!temSenha[u];
@@ -777,6 +826,52 @@ $("caixaList").addEventListener("click",async e=>{
   }
 });
 $("ajudaBtn").addEventListener("click",()=>$("dFaq").showModal());
+/* ---------- avaliações (NPS) ---------- */
+let AVAL=null,avLocal=null;
+const DONA=()=>ME==="diana"||ME==="ester";
+const corNota=n=>n>=9?"#2f6b4f":n>=7?"#C98A16":"#C0281E";
+function nps(lista){const n=lista.length;if(!n)return null;const p=lista.filter(a=>a.nota>=9).length,d=lista.filter(a=>a.nota<=6).length;
+  return {n,p,d,neu:n-p-d,score:Math.round((p-d)/n*100),media:(lista.reduce((s,a)=>s+a.nota,0)/n)}}
+const corNps=v=>v>=50?"#2f6b4f":v>=0?"#C98A16":"#C0281E";
+function caixaNps(r,titulo){if(!r)return "";
+  return `<div class="npsbox"><div class="npsbig"><b style="color:${corNps(r.score)}">NPS ${r.score>0?"+":""}${r.score}</b><span>${titulo} · ${r.n} ${r.n===1?"avaliação":"avaliações"} · média ${r.media.toFixed(1).replace(".",",")}</span></div>
+  <div class="npsbar"><i style="width:${r.p/r.n*100}%;background:#2f6b4f"></i><i style="width:${r.neu/r.n*100}%;background:#C98A16"></i><i style="width:${r.d/r.n*100}%;background:#C0281E"></i></div>
+  <div class="npsleg2"><span style="--c:#2f6b4f">${r.p} promotores (9–10)</span><span style="--c:#C98A16">${r.neu} neutros (7–8)</span><span style="--c:#C0281E">${r.d} detratores (0–6)</span></div></div>`}
+function itemAval(a,comLugar){return `<div class="avi"><span class="nt" style="background:${corNota(a.nota)}">${a.nota}</span><b>${esc(a.quem)}</b> <small>· ${fmtData(a.data)}${comLugar?" · "+esc(a.lugar):""}</small>
+  ${a.achou?`<p><b>Achou:</b> ${esc(a.achou)}</p>`:""}${a.gostou?`<p><b>Gostou:</b> ${esc(a.gostou)}</p>`:""}<div style="margin-top:6px"><button class="link" data-apaga-av="${esc(a.id)}">Apagar</button></div></div>`}
+function npsLugar(id){
+  if(!AVAL)return `<section class="dsec"><h3 class="disp">O que as pessoas acharam</h3><p class="hint" style="margin:0">Carregando avaliações...</p></section>`;
+  const l=AVAL.filter(a=>a.localId===id);
+  return `<section class="dsec"><h3 class="disp">O que as pessoas acharam</h3>${l.length?caixaNps(nps(l),"deste lugar")+`<div>${l.map(a=>itemAval(a,false)).join("")}</div>`:`<p class="hint" style="margin:0">Ninguém avaliou este lugar ainda. Visitantes avaliam pelo botão “⭐ Avaliar este lugar”.</p>`}</section>`}
+async function loadAval(){if(!DONA())return;try{const r=await apiFetch("/api/avaliacoes");if(!r||!r.ok)return;AVAL=await r.json()}catch(e){return}
+  $("npsBtn").textContent="📊 NPS"+(AVAL.length?" · "+AVAL.length:"");if($("dNps").open)paintNps();if(detailId&&$("dDetail").open)paintDetail(false)}
+let npsAberto=null;
+function paintNps(){
+  if(!AVAL){$("npsBody").innerHTML=`<p class="hint">Carregando...</p>`;return}
+  if(!AVAL.length){$("npsBody").innerHTML=`<p class="hint" style="margin:0">Nenhuma avaliação ainda. Quem entra como visitante pode avaliar qualquer lugar pelo botão “⭐ Avaliar”. As avaliações aparecem aqui, só para as proprietárias.</p>`;return}
+  const por=new Map();AVAL.forEach(a=>{if(!por.has(a.localId))por.set(a.localId,[]);por.get(a.localId).push(a)});
+  const linhas=[...por.entries()].map(([id,l])=>({id,l,r:nps(l),nome:(D.find(x=>x.id===id)||{}).nome||l[0].lugar})).sort((a,b)=>b.r.score-a.r.score||b.r.n-a.r.n);
+  $("npsBody").innerHTML=caixaNps(nps(AVAL),"geral do guia")+`<p class="hint" style="margin:0">NPS = % de promotores (notas 9–10) menos % de detratores (0–6). Vai de −100 a +100.</p>
+  <div>${linhas.map(o=>`<button class="npsl" data-npsl="${esc(o.id)}"><span class="sc" style="background:${corNps(o.r.score)}">${o.r.score>0?"+":""}${o.r.score}</span><span style="flex:1"><b>${esc(o.nome)}</b><small>${o.r.n} ${o.r.n===1?"avaliação":"avaliações"} · média ${o.r.media.toFixed(1).replace(".",",")}</small></span><span>${npsAberto===o.id?"–":"+"}</span></button>${npsAberto===o.id?`<div>${o.l.map(a=>itemAval(a,false)).join("")}</div>`:""}`).join("")}</div>`;
+}
+$("npsBtn").addEventListener("click",()=>{paintNps();$("dNps").showModal();loadAval()});
+$("npsBody").addEventListener("click",e=>{const b=e.target.closest("[data-npsl]");if(b){npsAberto=npsAberto===b.dataset.npsl?null:b.dataset.npsl;paintNps()}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-apaga-av]");if(!b||!DONA())return;
+  if(!confirm("Apagar esta avaliação?"))return;const id=b.dataset.apagaAv;AVAL=AVAL.filter(a=>a.id!==id);paintNps();if(detailId&&$("dDetail").open)paintDetail(false);
+  await apiFetch("/api/avaliacoes?id="+encodeURIComponent(id),{method:"DELETE"});toast("Avaliação apagada");loadAval()});
+$("avNota").innerHTML=[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<label><input type="radio" name="avNota" value="${n}"><span>${n}</span></label>`).join("");
+function openAval(id){const x=D.find(y=>y.id===id);if(!x)return;avLocal=id;$("avTitle").textContent="Avaliar "+x.nome;$("avErr").hidden=true;
+  document.querySelectorAll("input[name=avNota]").forEach(i=>i.checked=false);$("avAchou").value="";$("avGostou").value="";$("dAval").showModal()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-aval]");if(b){e.stopPropagation();openAval(b.dataset.aval)}},true);
+$("avForm").addEventListener("submit",async e=>{
+  e.preventDefault();const err=m=>{$("avErr").textContent=m;$("avErr").hidden=false;$("dAval").querySelector(".body").scrollTop=0};
+  const nv=document.querySelector("input[name=avNota]:checked")?.value;if(nv===undefined)return err("Escolha uma nota de 0 a 10.");
+  $("avOk").disabled=true;
+  try{const r=await fetch("/api/avaliacoes",{method:"POST",headers:{"content-type":"application/json",...tok()},body:JSON.stringify({localId:avLocal,nota:+nv,achou:$("avAchou").value.trim(),gostou:$("avGostou").value.trim(),quem:$("avQuem").value.trim()})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)return err(r.status===429?"Muitas tentativas. Espere um minuto.":j.erro||"Não consegui enviar.");
+    $("dAval").close();toast("Obrigada pela avaliação! ⭐");if(DONA())loadAval()}
+  catch(x){err("Sem conexão. Confira a internet e tente de novo.")}finally{$("avOk").disabled=false}
+});
 $("melBtn").addEventListener("click",()=>{$("dFaq").close();$("melTxt").value="";$("melErr").hidden=true;if(!$("melQuem").value&&ME&&ME!=="visitante")$("melQuem").value=NOMES[ME];$("dMel").showModal();setTimeout(()=>$("melTxt").focus(),40)});
 $("melForm").addEventListener("submit",async e=>{
   e.preventDefault();const err=m=>{$("melErr").textContent=m;$("melErr").hidden=false};
@@ -862,7 +957,7 @@ function card(x,i){
   <ul class="meta">${metaOf(x)}</ul>
   ${fuiBtn(x)}
   <div class="foot">${temPreco(x)?`<span class="price">R$ ${x.precoMin}–${x.precoMax}<small>por pessoa</small></span>`:`<span class="price tbd">Preço a confirmar</span>`}
-  <span class="acts">${x.indicacao?`<button class="btn pri rp addg" data-guia="${esc(x.id)}">Pôr no guia</button>`:""}<button class="ib rp" data-edit="${esc(x.id)}" aria-label="Editar ${esc(x.nome)}">${SV.edit}</button><button class="ib rp del" data-del="${esc(x.id)}" aria-label="Excluir ${esc(x.nome)}">${SV.trash}</button></span></div></article>`;
+  <span class="acts"><button class="btn rp avb" data-aval="${esc(x.id)}">⭐ Avaliar</button>${x.indicacao?`<button class="btn pri rp addg" data-guia="${esc(x.id)}">Pôr no guia</button>`:""}<button class="ib rp" data-edit="${esc(x.id)}" aria-label="Editar ${esc(x.nome)}">${SV.edit}</button><button class="ib rp del" data-del="${esc(x.id)}" aria-label="Excluir ${esc(x.nome)}">${SV.trash}</button></span></div></article>`;
 }
 function fuiBtn(x,cls=""){const on=!x.paraConhecer&&!x.indicacao;return `<button class="fuib rp${cls}" data-fui="${esc(x.id)}" aria-pressed="${on}">${on?"✓ Já conheci":"Já conheci"}</button>`}
 function activeFilters(){return (st.bairro?1:0)+(st.preco?1:0)+(st.dia>=0?1:0)+(st.hh?1:0)+(st.favOnly?1:0)+(st.notaMin?1:0)}
@@ -964,7 +1059,7 @@ function paintDetail(withHero=true,animate=false){
   if(LOCAL)gsec=`<div class="gnote">Na versão da Netlify, aqui aparecem fotos, nota e comentários do Google sobre este lugar.</div>`;
   else if(g===undefined)gsec=`<div class="gnote">Buscando fotos e comentários no Google...</div>`;
   else if(g.erro)gsec=`<div class="gnote">${esc(g.erro)} <button class="more" id="gRetry">Tentar de novo</button></div>`;
-  else if(g.configurado===false)gsec=`<div class="gnote">Fotos e comentários do Google aparecem quando a chave do Google estiver configurada na Netlify.</div>`;
+  else if(g.configurado===false)gsec="";
   else if(!g.encontrado)gsec=`<div class="gnote">Não encontrei este lugar no Google. Em Editar, preencha "Nome para buscar no Google" com o nome como aparece no Maps.</div>`;
   else{
     const revs=(g.comentarios||[]).filter(r=>r.texto);
@@ -986,6 +1081,8 @@ function paintDetail(withHero=true,animate=false){
     <ul class="meta">${metaOf(x)}<li>${SV.coin}<span>${temPreco(x)?`R$ ${x.precoMin}–${x.precoMax} por pessoa`:"Preço a confirmar"}</span></li>${tel?`<li>${SV.phone}<span>${esc(tel)}</span></li>`:""}</ul>
     <div class="dacts">${mapa?`<a class="btn pri rp" href="${esc(mapa)}" target="_blank" rel="noopener">${SV.map}Abrir no Google Maps</a>`:""}${site?`<a class="btn rp" href="${esc(site)}" target="_blank" rel="noopener">Site</a>`:""}<button class="btn rp" data-edit="${esc(x.id)}">${SV.edit}Editar</button></div>
     ${fuiBtn(x)}
+    ${GUEST()?`<button class="btn pri rp" data-aval="${esc(x.id)}" style="align-self:flex-start">⭐ Avaliar este lugar</button>`:""}
+    ${DONA()?npsLugar(x.id):""}
     ${gsec}`;
   const gr=$("gRetry");if(gr)gr.onclick=()=>{gcache.delete(x.id);fetchGoogle(x.id)};
 }

@@ -4,6 +4,7 @@ import "../netlify/lib/blobs.mjs";
 const hits = new Map();
 export function wrap(handler, limite) {
   const h = async (req) => {
+    if (req.method === "GET") return handler(req); // só envios (login, avaliação, edição) contam no limite
     const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "?";
     const agora = Math.floor(Date.now() / 60000);
     const k = ip + ":" + agora;
