@@ -17,7 +17,12 @@ function docStore(name) {
   async function load() {
     const { get } = await import("@vercel/blob");
     const r = await get(path, { access: "private", useCache: false });
-    if (!r || r.statusCode !== 200) { doc = {}; etag = null; return; }
+    if (!r || r.statusCode !== 200) {
+      // Primeira vez na Vercel: começa com os dados trazidos da Netlify, se vierem junto na publicação.
+      doc = {}; etag = null;
+      try { doc = (await import("./dados-importados.json", { with: { type: "json" } })).default; } catch {}
+      return;
+    }
     doc = JSON.parse((await new Response(r.stream).text()) || "{}");
     etag = r.blob.etag || null;
   }
