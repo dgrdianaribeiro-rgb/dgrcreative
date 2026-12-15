@@ -1,4 +1,4 @@
-import { getStore } from "@netlify/blobs";
+import { getStore } from "./blobs.mjs";
 import { scryptSync, randomBytes, timingSafeEqual, createHash } from "node:crypto";
 
 // Acessos do guia. O login é o nome; cada uma cria a própria senha no primeiro acesso.

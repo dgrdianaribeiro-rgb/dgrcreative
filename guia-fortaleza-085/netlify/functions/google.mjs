@@ -1,4 +1,4 @@
-import { getStore } from "@netlify/blobs";
+import { getStore } from "../lib/blobs.mjs";
 import { usuarioDe } from "../lib/auth.mjs";
 
 // Busca o lugar no Google (Places API New) e devolve fotos, nota e comentários.

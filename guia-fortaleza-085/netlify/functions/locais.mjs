@@ -1,4 +1,4 @@
-import { getStore } from "@netlify/blobs";
+import { getStore } from "../lib/blobs.mjs";
 import SEED from "../lib/seed.mjs";
 import EXTRAS from "../lib/extras.mjs";
 import { usuarioDe, USUARIOS, VISITANTE } from "../lib/auth.mjs";
