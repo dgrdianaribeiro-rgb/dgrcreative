@@ -134,8 +134,15 @@ async function listAll(s) {
       ({ blobs } = await s.list({ prefix: PREFIX }));
       continue;
     }
+    let lugares = lote.lugares || [];
+    if (lote.soSeFaltar) {
+      // Só acrescenta o lugar se ainda não houver um com o mesmo nome.
+      const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+      const nomes = new Set((await Promise.all(blobs.map((b) => s.get(b.key, { type: "json" })))).filter(Boolean).map((v) => norm(v.nome)));
+      lugares = lugares.filter((x) => !nomes.has(norm(x.nome)));
+    }
     await Promise.all(
-      (lote.lugares || []).map((x, i) => {
+      lugares.map((x, i) => {
         const id = crypto.randomUUID();
         return s.setJSON(PREFIX + id, { favorito: false, nota: null, anotacao: "", indicacao: false, ...x, id, ordem: lote.ordem + i });
       })

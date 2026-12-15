@@ -1,7 +1,7 @@
 // Lugares acrescentados depois da lista inicial. Cada lote é gravado uma única vez
 // (marcado em "meta/<marca>"); se alguém excluir um lugar no site, ele não volta.
 // indicacao: true = sugestão pesquisada, aparece só na aba "Indicações".
-export default [
+const EXTRAS = [
   {
     marca: "extras-2026-12-09",
     ordem: 2026120900,
@@ -699,4 +699,16 @@ export default [
       },
     ],
   },
+  {
+    // Garante Aquitanda e Anima Bakery na Vercel sem duplicar, caso os lotes de 15/12 não tenham entrado.
+    marca: "garante-2026-12-15",
+    ordem: 2026121520,
+    soSeFaltar: true,
+    lugares: [],
+  },
 ];
+// O lote "garante" reaproveita os lugares dos lotes de 15/12.
+EXTRAS.find((l) => l.marca === "garante-2026-12-15").lugares = EXTRAS
+  .filter((l) => l.marca === "extras-2026-12-15" || l.marca === "extras-2026-12-15-b")
+  .flatMap((l) => l.lugares);
+export default EXTRAS;
