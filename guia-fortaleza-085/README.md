@@ -28,3 +28,7 @@ Cada lugar tem `comidas` (sushi, carnes, burger, pizza, massas, regional, mar, a
 
 ## Deploy
 Conectar este repositório na Netlify (ramo `main`). Não há etapa de build.
+
+## Vercel (desde 2026-12-15)
+
+Também roda na Vercel (projeto `guia-fortaleza-085`, time dgrcreative): `api/*.mjs` envolvem as mesmas funções de `netlify/functions/`, e `netlify/lib/blobs.mjs` troca o Netlify Blobs por um único JSON privado no Vercel Blob (store `guia-fortaleza-dados`, variável `BLOB_READ_WRITE_TOKEN`). Na primeira leitura, se o JSON não existir, ele começa com `netlify/lib/dados-importados.json` (dados exportados da Netlify; fica fora do git). Publicar: `vercel deploy --prod` numa cópia com `.vercel/project.json` apontando para o projeto.
