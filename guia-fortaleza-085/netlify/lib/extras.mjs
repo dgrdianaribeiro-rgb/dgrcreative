@@ -671,4 +671,18 @@ export default [
       },
     ],
   },
+  {
+    marca: "extras-2026-12-15",
+    ordem: 2026121500,
+    lugares: [
+      {
+        nome: "Aquitanda", categorias: ["trad", "bar", "date"], comidas: ["contemp", "regional"],
+        descricao: "Gastrobar numa casa charmosa no Benfica, com duas cozinhas: uma vegana e vegetariana, e outra contemporânea com produtos regionais.",
+        bairro: "Benfica", horario: "Ter–Qui 11h30–22h, Dom 11h30–17h (fontes divergem; confirmar)", happyHour: null, precoMin: null, precoMax: null, dias: null,
+        paraConhecer: true, cafeDaManha: false, anotacao: "",
+        observacao: "Rua Waldery Uchôa, 230. Telefone (85) 3085-8389. Bom para quem quer opção vegana ou vegetariana.",
+        buscaGoogle: "Aquitanda, Benfica, Fortaleza",
+      },
+    ],
+  },
 ];
