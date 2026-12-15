@@ -12,7 +12,7 @@ export function getStore(opts) {
 
 function docStore(name) {
   const path = name + ".json";
-  let doc = null, etag = null, loading = null, ops = [], chain = Promise.resolve(), pending = null;
+  let doc = null, etag = null, loading = null, ops = [], allOps = [], chain = Promise.resolve(), pending = null;
 
   async function load() {
     const { get } = await import("@vercel/blob");
@@ -20,35 +20,45 @@ function docStore(name) {
     if (!r || r.statusCode !== 200) {
       // Primeira vez na Vercel: começa com os dados trazidos da Netlify, se vierem junto na publicação.
       doc = {}; etag = null;
-      try { doc = (await import("./dados-importados.json", { with: { type: "json" } })).default; } catch {}
+      try { doc = (await import("./dados-importados.json", { with: { type: "json" } })).default; doc["meta/importado-netlify"] = new Date().toISOString(); } catch {}
       return;
     }
     doc = JSON.parse((await new Response(r.stream).text()) || "{}");
     etag = r.blob.etag || null;
+    await importaSeFaltar();
+  }
+  // Se o guia na Vercel começou sem os dados da Netlify, troca o conteúdo pelos dados
+  // importados uma única vez, mantendo senhas e sessões criadas aqui.
+  async function importaSeFaltar() {
+    const MARCA = "meta/importado-netlify";
+    if (doc[MARCA]) return;
+    let dados;
+    try { dados = (await import("./dados-importados.json", { with: { type: "json" } })).default; } catch { return; }
+    const novo = { ...dados };
+    for (const [k, v] of Object.entries(doc)) if (k.startsWith("usuarios/") || k.startsWith("sessoes/")) novo[k] = v;
+    novo[MARCA] = new Date().toISOString();
+    const { put } = await import("@vercel/blob");
+    try {
+      await put(path, JSON.stringify(novo), { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
+      doc = novo;
+    } catch (e) { console.error("importação", e); }
   }
   const ready = () => (loading ??= load());
   const apply = (op, d) => (op[0] === "set" ? (d[op[1]] = op[2]) : delete d[op[1]]);
 
   async function flushOnce() {
-    const { put } = await import("@vercel/blob");
-    for (let i = 0; ; i++) {
-      const n = ops.length;
-      try {
-        const r = await put(path, JSON.stringify(doc), {
-          access: "private", contentType: "application/json", addRandomSuffix: false,
-          ...(etag ? { ifMatch: etag } : { allowOverwrite: false }),
-        });
-        etag = r.etag || null;
-        ops = ops.slice(n);
-        return;
-      } catch (e) {
-        // Outra visita gravou antes: recarrega e reaplica as mudanças desta.
-        if (i >= 4 || !/precondition|exist|etag|412|409/i.test(String(e?.name) + " " + String(e?.message))) throw e;
-        const mine = ops;
-        await load();
-        for (const op of mine) apply(op, doc);
-      }
+    // Relê o arquivo logo antes de gravar e reaplica as mudanças desta visita,
+    // para não apagar o que outra pessoa gravou nesse meio-tempo.
+    const { get, put } = await import("@vercel/blob");
+    const n = ops.length;
+    const r = await get(path, { access: "private", useCache: false });
+    if (r && r.statusCode === 200) {
+      const fresh = JSON.parse((await new Response(r.stream).text()) || "{}");
+      for (const op of allOps) apply(op, fresh);
+      doc = fresh;
     }
+    await put(path, JSON.stringify(doc), { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
+    ops = ops.slice(n);
   }
   function flush() {
     if (!pending) {
@@ -57,7 +67,7 @@ function docStore(name) {
     }
     return pending;
   }
-  async function write(op) { await ready(); apply(op, doc); ops.push(op); await flush(); }
+  async function write(op) { await ready(); apply(op, doc); ops.push(op); allOps.push(op); await flush(); }
 
   return {
     async get(key, o = {}) {
