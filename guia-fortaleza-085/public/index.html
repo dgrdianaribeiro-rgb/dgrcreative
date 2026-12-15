@@ -96,7 +96,7 @@ svg.i{width:20px;height:20px;flex:none}
 .who{display:flex;gap:10px}
 .who label{flex:1}
 .who input{position:absolute;opacity:0;pointer-events:none}
-.who span{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:17px}
+.who span{display:flex;flex-direction:column;gap:8px;padding:14px 8px;align-items:center;justify-content:center;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:17px}
 .who input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .who input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
 .hint{font-size:14px;color:var(--soft)}
@@ -104,6 +104,30 @@ svg.i{width:20px;height:20px;flex:none}
 .guestbar{display:none;background:var(--redsoft);color:var(--red);font-size:14px;font-weight:600;text-align:center;padding:8px 16px}
 .guest .guestbar{display:block}
 .vis{width:100%;margin-top:10px;background:transparent}
+.lgopt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:18px;border-radius:18px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.lgopt+.lgopt{margin-top:12px}
+.lgopt .lgi{flex:none;width:56px;height:56px;border-radius:16px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:28px}
+.lgopt b{display:block;font-size:17.5px}
+.lgopt small{display:block;color:var(--soft);font-size:14.5px;margin-top:3px}
+.lgopt.dona{border-color:var(--red)}
+.lgopt.dona .lgi{background:var(--red)}
+.who .av{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.who input:checked+span .av{border-color:var(--red)}
+.uav{width:26px;height:26px;border-radius:50%;object-fit:cover;margin:0 7px 0 -6px;vertical-align:middle;border:1.5px solid rgba(255,255,255,.8)}
+.userb.hasav{display:inline-flex;align-items:center;padding-left:8px}
+.contafoto{display:flex;align-items:center;gap:16px}
+.contafoto img{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.contafoto .acts{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.faq details{border:1.5px solid var(--line);border-radius:16px;background:var(--surface);padding:0 16px}
+.faq details+details{margin-top:10px}
+.faq summary{list-style:none;cursor:pointer;font-weight:700;font-size:16px;padding:15px 0;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:22px;line-height:1;color:var(--red)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0 0 15px;color:var(--soft);line-height:1.5}
+.sug .tipo{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--chip);margin-bottom:4px}
 .top h1{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.05}
 .top p{margin:2px 0 0;font-size:15px;opacity:.9}
 .kpis{display:flex;gap:8px;flex-wrap:wrap}
@@ -118,7 +142,7 @@ svg.i{width:20px;height:20px;flex:none}
       <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 80a38 38 0 0 1 76 0"/><circle cx="60" cy="37" r="5"/><path d="M12 86h96M28 95h64"/></svg>
       <div><h1 class="disp">Guia Fortaleza 085</h1><p>Restaurantes, cafés, bares e passeios</p></div>
     </div>
-    <div class="hbtn2"><button class="userb rp" id="sugBtn" hidden>💡 Indicar um lugar</button><button class="userb rp" id="caixaBtn" hidden>📬 Indicações recebidas<span id="caixaN"></span></button><button class="userb rp" id="userBtn" hidden aria-label="Minha conta"></button></div>
+    <div class="hbtn2"><button class="userb rp" id="sugBtn" hidden>💡 Indicar um lugar</button><button class="userb rp" id="caixaBtn" hidden aria-label="Caixa de indicações e sugestões">📬 Caixa<span id="caixaN"></span></button><button class="userb rp" id="ajudaBtn">❔ Ajuda</button><button class="userb rp" id="userBtn" hidden aria-label="Minha conta"></button></div>
     <div class="kpis" id="kpis"></div>
   </div>
 </header>
@@ -265,6 +289,7 @@ dialog::backdrop{background:rgba(20,8,6,.5)}
 .sheet .body>*{flex:none}
 .sheet footer{padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:flex-end;border-top:1px solid var(--line);flex-wrap:wrap}
 .sheet footer .btn{flex:1 1 140px}
+#lgFoot .btn{flex:none}
 .f{display:grid;gap:6px}
 .f>span,.f legend{font-weight:700;font-size:15px}
 .f small{color:var(--soft);font-size:13.5px}
@@ -451,13 +476,20 @@ a.rhead{color:inherit;text-decoration:none}
     <header><h3 class="disp" id="loginTitle">Entrar no guia</h3></header>
     <div class="body">
       <div class="err" id="loginErr" hidden></div>
-      <fieldset class="f"><legend>Quem é você?</legend><div class="who" id="who"><label><input type="radio" name="who" value="diana"><span>Diana</span></label><label><input type="radio" name="who" value="ester"><span>Ester</span></label></div></fieldset>
+      <div id="lgEscolha">
+        <p class="hint" style="margin:0 0 12px">Como você quer entrar?</p>
+        <button type="button" class="lgopt dona rp" id="lgDonaBtn"><span class="lgi">🔑</span><span><b>Entrar como proprietária</b><small>Diana ou Ester, com senha</small></span></button>
+        <button type="button" class="lgopt rp" id="visOk"><span class="lgi">👀</span><span><b>Entrar como visitante</b><small>Ver os lugares e mandar indicações, sem senha</small></span></button>
+      </div>
+      <div id="lgDona" hidden style="display:none">
+      <fieldset class="f"><legend>Quem é você?</legend><div class="who" id="who"><label><input type="radio" name="who" value="diana"><span><img class="av" data-av="diana" alt="">Diana</span></label><label><input type="radio" name="who" value="ester"><span><img class="av" data-av="ester" alt="">Ester</span></label></div></fieldset>
       <p class="hint" id="loginHint" hidden></p>
       <label class="f"><span>Senha</span><input type="password" id="loginSenha" autocomplete="current-password" maxlength="100"></label>
       <label class="f" id="loginConfWrap" hidden><span>Repita a senha</span><input type="password" id="loginConf" autocomplete="new-password" maxlength="100"></label>
       <p class="hint" style="margin:0">Cada uma vê só os próprios "já conheci", favoritos, notas e anotações. Os lugares são os mesmos para as duas.</p>
+      </div>
     </div>
-    <footer style="flex-direction:column"><button type="submit" class="btn pri rp" id="loginOk" style="width:100%">Entrar</button><button type="button" class="btn rp vis" id="visOk">Só quero olhar (visitante)</button></footer>
+    <footer id="lgFoot" hidden style="flex-direction:column"><button type="submit" class="btn pri rp" id="loginOk" style="width:100%">Entrar</button><button type="button" class="btn rp vis" id="lgVoltar">‹ Voltar</button></footer>
   </form>
 </dialog>
 
@@ -478,7 +510,7 @@ a.rhead{color:inherit;text-decoration:none}
 
 <dialog id="dCaixa" aria-labelledby="caixaTitle">
   <div class="sheet">
-    <header><h3 class="disp" id="caixaTitle">Indicações recebidas</h3><button type="button" class="ib rp" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <header><h3 class="disp" id="caixaTitle">Caixa de indicações</h3><button type="button" class="ib rp" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
     <div class="body" id="caixaList"></div>
   </div>
 </dialog>
@@ -489,12 +521,47 @@ a.rhead{color:inherit;text-decoration:none}
     <div class="body">
       <div class="err" id="contaErr" hidden></div>
       <p style="margin:0">Você entrou como <b id="contaNome"></b>.</p>
+      <div class="onlyme contafoto"><img id="contaFoto" alt="Sua foto"><div class="acts"><label class="btn rp filebtn">📷 Trocar foto<input type="file" id="fotoIn" accept="image/*"></label><button type="button" class="link" id="fotoPadrao">Usar a foto padrão</button></div></div>
       <div class="onlyme" style="display:contents"><h4 style="margin:6px 0 0">Trocar senha</h4>
       <label class="f"><span>Senha atual</span><input type="password" id="sAtual" autocomplete="current-password" maxlength="100"></label>
       <label class="f"><span>Nova senha</span><input type="password" id="sNova" autocomplete="new-password" maxlength="100"></label>
       <label class="f"><span>Repita a nova senha</span><input type="password" id="sConf" autocomplete="new-password" maxlength="100"></label></div>
     </div>
     <footer><button type="button" class="btn rp" id="sair">Sair</button><button type="submit" class="btn pri rp onlyme" id="sOk">Trocar senha</button></footer>
+  </form>
+</dialog>
+
+<dialog id="dFaq" aria-labelledby="faqTitle">
+  <div class="sheet">
+    <div class="grab"></div>
+    <header><h3 class="disp" id="faqTitle">Dúvidas frequentes</h3><button type="button" class="ib rp" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="body faq">
+      <details><summary>O que é o Guia Fortaleza 085?</summary><p>Um guia pessoal de restaurantes, cafés, bares e passeios em Fortaleza, organizado por vibe. Ele é cuidado pela Diana e pela Ester, e quem é convidado pode visitar.</p></details>
+      <details><summary>Qual a diferença entre proprietária e visitante?</summary><p>As proprietárias (Diana e Ester) entram com senha e marcam o que já conheceram, favoritos, notas e anotações. O visitante entra sem senha, vê a lista de lugares e pode mandar indicações e sugestões.</p></details>
+      <details><summary>Como entro como visitante?</summary><p>Na tela de entrada, toque em “Entrar como visitante”. Não precisa de senha nem de cadastro.</p></details>
+      <details><summary>O que o visitante consegue fazer?</summary><p>Ver todos os lugares do guia, buscar, filtrar por vibe, bairro, preço, dia e pelo que quer comer, abrir os detalhes de cada lugar, indicar um lugar novo e sugerir melhorias. Ele não vê as marcações, notas e anotações das proprietárias.</p></details>
+      <details><summary>Como indico um lugar?</summary><p>Toque em “💡 Indicar um lugar” no topo, escreva o nome, o bairro (se souber) e por que vale a pena. A indicação chega para a Diana, que confere e coloca no guia.</p></details>
+      <details><summary>O que são as vibes?</summary><p>São jeitos de escolher pelo clima do rolê: 💕 Romântica, ☕ Cafezinho da tarde, 🍻 Mesa de bar, 🔥 Sem limite (samba, pista, festa), 🍽️ Almoço e jantar, 🏖️ Praia e 🎭 Passeio.</p></details>
+      <details><summary>Como filtro pelo que quero comer?</summary><p>Use a fileira “Comer:” logo abaixo das vibes (sushi, churrasco, pizza, frutos do mar…). Toque de novo para tirar o filtro. Se a fileira não couber na tela, use as setinhas › e ‹ ou deslize para o lado.</p></details>
+      <details><summary>Como coloco o guia na tela inicial do celular?</summary><p>iPhone: abra o link no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”. Android: abra no Chrome, toque nos três pontinhos e escolha “Adicionar à tela inicial” ou “Instalar app”.</p></details>
+      <details><summary>Os horários e preços estão sempre certos?</summary><p>A gente pesquisa antes de colocar, mas os lugares mudam. Confira no Instagram do lugar antes de ir, principalmente horário e reserva.</p></details>
+      <details><summary>Esqueci minha senha. E agora?</summary><p>Só para as proprietárias: avise quem cuida do guia para zerar a senha. No próximo acesso você cria uma nova, e suas marcações continuam lá.</p></details>
+      <details><summary>Como troco minha foto?</summary><p>Só para as proprietárias: toque no seu nome no topo (Minha conta) e em “📷 Trocar foto”.</p></details>
+    </div>
+    <footer><button type="button" class="btn pri rp" id="melBtn" style="width:100%">💬 Sugerir uma melhoria no app</button></footer>
+  </div>
+</dialog>
+
+<dialog id="dMel" aria-labelledby="melTitle">
+  <form class="sheet" id="melForm" novalidate>
+    <header><h3 class="disp" id="melTitle">Sugerir uma melhoria</h3><button type="button" class="ib rp" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="body">
+      <div class="err" id="melErr" hidden></div>
+      <p class="hint" style="margin:0">Achou algo confuso, faltou um filtro, teve uma ideia? Conta pra gente.</p>
+      <label class="f"><span>Sua sugestão</span><textarea id="melTxt" maxlength="500" placeholder="Ex.: queria filtrar por lugares com estacionamento"></textarea></label>
+      <label class="f"><span>Seu nome (opcional)</span><input type="text" id="melQuem" maxlength="40" autocomplete="name"></label>
+    </div>
+    <footer><button type="submit" class="btn pri rp" id="melOk" style="width:100%">Enviar sugestão</button></footer>
   </form>
 </dialog>
 
@@ -579,14 +646,16 @@ function localRead(){
 const localWrite=()=>ls.set(LKEY,JSON.stringify(D));
 /* ---------- acesso (Diana e Ester) ---------- */
 const SKEY="durnenes-sessao";
-let ME=null,loginWait=null,temSenha={};
+let ME=null,loginWait=null,temSenha={},FOTOS={};
+const fotoDe=u=>FOTOS[u]||`/fotos/${u}.jpg`;
+function pintaFotos(){document.querySelectorAll("img[data-av]").forEach(i=>i.src=fotoDe(i.dataset.av));if(ME&&ME!=="visitante")setMe(ME,true)}
 const NOMES={diana:"Diana",ester:"Ester",visitante:"Visitante"};
 const GUEST=()=>ME==="visitante";
 async function authInfo(){
-  try{const r=await fetch("/api/auth",{cache:"no-store",headers:tok()});const j=await r.json();temSenha=j.temSenha||{};return j.usuario||null}catch(e){return ME}
+  try{const r=await fetch("/api/auth",{cache:"no-store",headers:tok()});const j=await r.json();temSenha=j.temSenha||{};FOTOS=j.fotos||{};pintaFotos();return j.usuario||null}catch(e){return ME}
 }
 const tok=()=>{const t=ls.get(SKEY);return t?{authorization:"Bearer "+t}:{}};
-function setMe(u){ME=u;$("userBtn").hidden=!u;$("sugBtn").hidden=!u||u==="diana";$("caixaBtn").hidden=u!=="diana";if(u==="diana")loadCaixa();$("userBtn").textContent=u?NOMES[u]+" ▾":"";document.body.classList.toggle("guest",u==="visitante");if(u==="visitante"){if(st.tab==="fav"||st.tab==="ind")st.tab="all";st.status="";st.favOnly=false;st.notaMin=0}}
+function setMe(u,soFoto){if(soFoto){const dona=u&&u!=="visitante";$("userBtn").innerHTML=(dona?`<img class="uav" src="${esc(fotoDe(u))}" alt="">`:"")+esc(NOMES[u])+" ▾";return}ME=u;$("userBtn").hidden=!u;$("sugBtn").hidden=!u||u==="diana";$("caixaBtn").hidden=u!=="diana";if(u==="diana")loadCaixa();const dona=u&&u!=="visitante";$("userBtn").classList.toggle("hasav",!!dona);$("userBtn").innerHTML=u?(dona?`<img class="uav" src="${esc(fotoDe(u))}" alt="">`:"")+esc(NOMES[u])+" ▾":"";document.body.classList.toggle("guest",u==="visitante");if(u==="visitante"){if(st.tab==="fav"||st.tab==="ind")st.tab="all";st.status="";st.favOnly=false;st.notaMin=0}}
 function loginHint(){
   const u=document.querySelector("input[name=who]:checked")?.value;
   const nova=u&&!temSenha[u];
@@ -598,11 +667,14 @@ function askLogin(msg){
   if(loginWait)return loginWait.p;
   let res;const p=new Promise(r=>res=r);loginWait={p,res};
   hideSplash();
-  $("loginErr").hidden=!msg;$("loginErr").textContent=msg||"";$("loginSenha").value="";$("loginConf").value="";
+  $("loginErr").hidden=!msg;$("loginErr").textContent=msg||"";$("loginSenha").value="";$("loginConf").value="";lgPasso("escolha");
   authInfo().then(loginHint);loginHint();
   if(!$("dLogin").open)$("dLogin").showModal();
   return p;
 }
+function lgPasso(q){const d=q==="dona";$("lgEscolha").hidden=d;$("lgDona").hidden=!d;$("lgDona").style.display=d?"contents":"none";$("lgFoot").hidden=!d;$("loginTitle").textContent=d?"Entrar como proprietária":"Entrar no guia";if(d){$("loginErr").hidden=true;pintaFotos();loginHint()}}
+$("lgDonaBtn").addEventListener("click",()=>{lgPasso("dona");setTimeout(()=>(document.querySelector("input[name=who]:checked")?$("loginSenha"):document.querySelector("#who label")).focus(),40)});
+$("lgVoltar").addEventListener("click",()=>lgPasso("escolha"));
 $("who").addEventListener("change",()=>{loginHint();$("loginSenha").focus()});
 $("dLogin").addEventListener("cancel",e=>e.preventDefault());
 $("loginForm").addEventListener("submit",async e=>{
@@ -638,7 +710,17 @@ $("visOk").addEventListener("click",async()=>{
   }catch(e){$("loginErr").textContent="Sem conexão. Confira a internet e tente de novo.";$("loginErr").hidden=false}
   finally{$("visOk").disabled=false}
 });
-$("userBtn").addEventListener("click",()=>{$("contaNome").textContent=NOMES[ME]||"";$("contaErr").hidden=true;["sAtual","sNova","sConf"].forEach(i=>$(i).value="");$("dConta").showModal()});
+$("userBtn").addEventListener("click",()=>{$("contaNome").textContent=NOMES[ME]||"";if(ME!=="visitante")$("contaFoto").src=fotoDe(ME);$("contaErr").hidden=true;["sAtual","sNova","sConf"].forEach(i=>$(i).value="");$("dConta").showModal()});
+function recorta(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const n=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=320;
+  c.getContext("2d").drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,320,320);URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",.85))};img.onerror=()=>rej(new Error("Não consegui ler essa imagem."));img.src=URL.createObjectURL(file)})}
+async function mandaFoto(foto){
+  const r=await fetch("/api/auth",{method:"POST",headers:{"content-type":"application/json",...tok()},body:JSON.stringify({acao:"foto",foto})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||"Não consegui trocar a foto.");
+  if(foto)FOTOS[ME]=foto;else delete FOTOS[ME];$("contaFoto").src=fotoDe(ME);pintaFotos();
+}
+$("fotoIn").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{await mandaFoto(await recorta(f));toast("Foto trocada")}catch(x){$("contaErr").textContent=x.message;$("contaErr").hidden=false}});
+$("fotoPadrao").addEventListener("click",async()=>{try{await mandaFoto(null);toast("Voltou a foto padrão")}catch(x){$("contaErr").textContent=x.message;$("contaErr").hidden=false}});
 $("contaForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const err=m=>{$("contaErr").textContent=m;$("contaErr").hidden=false};
@@ -680,7 +762,7 @@ async function loadCaixa(){
   $("caixaN").textContent=CAIXA.length||"";paintCaixa();
 }
 function paintCaixa(){
-  $("caixaList").innerHTML=CAIXA.length?CAIXA.map(x=>`<div class="sug"><h4>${esc(x.nome)}</h4><small>${esc(x.quem)} · ${fmtData(x.data)}${x.bairro?" · "+esc(x.bairro):""}</small>${x.porque?`<p style="margin:0">${esc(x.porque)}</p>`:""}<div class="row"><button class="btn pri rp" data-aceita="${esc(x.id)}">Pôr nas Indicações</button><button class="btn rp" data-descarta="${esc(x.id)}">Apagar</button></div></div>`).join(""):`<p class="hint" style="margin:0">Nenhuma indicação nova por enquanto. Quem entra no guia (até visitante) pode mandar pelo botão "💡 Indicar um lugar".</p>`;
+  $("caixaList").innerHTML=CAIXA.length?CAIXA.map(x=>x.tipo==="melhoria"?`<div class="sug"><span class="tipo">💬 Melhoria no app</span><small>${esc(x.quem)} · ${fmtData(x.data)}</small><p style="margin:0">${esc(x.porque)}</p><div class="row"><button class="btn rp" data-descarta="${esc(x.id)}">Apagar</button></div></div>`:`<div class="sug"><span class="tipo">📍 Lugar</span><h4>${esc(x.nome)}</h4><small>${esc(x.quem)} · ${fmtData(x.data)}${x.bairro?" · "+esc(x.bairro):""}</small>${x.porque?`<p style="margin:0">${esc(x.porque)}</p>`:""}<div class="row"><button class="btn pri rp" data-aceita="${esc(x.id)}">Pôr nas Indicações</button><button class="btn rp" data-descarta="${esc(x.id)}">Apagar</button></div></div>`).join(""):`<p class="hint" style="margin:0">Nenhuma indicação nova por enquanto. Quem entra no guia (até visitante) pode mandar pelo botão "💡 Indicar um lugar".</p>`;
 }
 $("caixaBtn").addEventListener("click",()=>{paintCaixa();$("dCaixa").showModal();loadCaixa()});
 $("caixaList").addEventListener("click",async e=>{
@@ -693,6 +775,18 @@ $("caixaList").addEventListener("click",async e=>{
     $("fObs").value=(`Indicado por ${x.quem}`+(x.porque?`: ${x.porque}`:"")).slice(0,400);
     $("fNovo").checked=true;$("quick").hidden=true;
   }
+});
+$("ajudaBtn").addEventListener("click",()=>$("dFaq").showModal());
+$("melBtn").addEventListener("click",()=>{$("dFaq").close();$("melTxt").value="";$("melErr").hidden=true;if(!$("melQuem").value&&ME&&ME!=="visitante")$("melQuem").value=NOMES[ME];$("dMel").showModal();setTimeout(()=>$("melTxt").focus(),40)});
+$("melForm").addEventListener("submit",async e=>{
+  e.preventDefault();const err=m=>{$("melErr").textContent=m;$("melErr").hidden=false};
+  const porque=$("melTxt").value.trim();if(!porque)return err("Escreva sua sugestão.");
+  if(!ME)return err("Entre no guia (pode ser como visitante) para mandar a sugestão.");
+  $("melOk").disabled=true;
+  try{const r=await fetch("/api/sugestoes",{method:"POST",headers:{"content-type":"application/json",...tok()},body:JSON.stringify({tipo:"melhoria",porque,quem:$("melQuem").value.trim()})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)return err(j.erro||"Não consegui enviar.");
+    $("dMel").close();toast("Valeu! Sugestão enviada 💬");if(ME==="diana")loadCaixa()}
+  catch(x){err("Sem conexão. Confira a internet e tente de novo.")}finally{$("melOk").disabled=false}
 });
 $("sugBtn").addEventListener("click",()=>{["sgNome","sgBairro","sgPorque"].forEach(i=>$(i).value="");if(!$("sgQuem").value&&ME==="ester")$("sgQuem").value="Ester";$("sugErr").hidden=true;$("dSug").showModal();setTimeout(()=>$("sgNome").focus(),40)});
 $("sugForm").addEventListener("submit",async e=>{
