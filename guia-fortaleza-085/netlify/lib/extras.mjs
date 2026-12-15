@@ -685,4 +685,18 @@ export default [
       },
     ],
   },
+  {
+    marca: "extras-2026-12-15-b",
+    ordem: 2026121510,
+    lugares: [
+      {
+        nome: "Anima Bakery", categorias: ["cafe"], comidas: ["cafe"],
+        descricao: "Padaria artesanal de pães de fermentação natural, com cardápio que muda com frequência e molhos exclusivos da casa.",
+        bairro: "Meireles", horario: "Ter–Sáb 13h–19h", happyHour: null, precoMin: null, precoMax: null, dias: [2, 3, 4, 5, 6],
+        paraConhecer: true, cafeDaManha: false, anotacao: "",
+        observacao: "Rua Barão de Aracati, 786-A (o registro da empresa diz 772). Instagram @animabakerypadaria. Abre só à tarde.",
+        buscaGoogle: "Anima Bakery Padaria Artesanal, Meireles, Fortaleza",
+      },
+    ],
+  },
 ];
