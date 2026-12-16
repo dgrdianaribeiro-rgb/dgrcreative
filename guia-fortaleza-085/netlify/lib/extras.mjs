@@ -721,6 +721,21 @@ const EXTRAS = [
       },
     ],
   },
+  {
+    marca: "extras-2026-12-16",
+    ordem: 2026121600,
+    soSeFaltar: true,
+    lugares: [
+      {
+        nome: "Ciao Mercato", categorias: ["cafe"], comidas: ["cafe", "massas"],
+        descricao: "Padaria artesanal e cafeteria de pães de fermentação natural, com focaccia famosa, bolos, cookies, cappuccino, pão de queijo, molhos e geleias feitos na casa.",
+        bairro: "Meireles", horario: "Ter–Sex 10h–19h · Sáb–Dom de manhã (confirmar)", happyHour: null, precoMin: null, precoMax: null, dias: [0, 2, 3, 4, 5, 6],
+        paraConhecer: true, cafeDaManha: false, anotacao: "",
+        observacao: "Rua Monsenhor Bruno, 700. Também aparece como Ciao Padaria (Instagram @ciao.mercato e @ciaopadaria). Fim de semana: fontes dizem 8h30–12h30 ou 9h–13h; fecha segunda.",
+        buscaGoogle: "Ciao Mercato, Meireles, Fortaleza",
+      },
+    ],
+  },
 ];
 // O lote "garante" reaproveita os lugares dos lotes de 15/12.
 EXTRAS.find((l) => l.marca === "garante-2026-12-15").lugares = EXTRAS
