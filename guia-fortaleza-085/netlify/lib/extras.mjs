@@ -736,6 +736,21 @@ const EXTRAS = [
       },
     ],
   },
+  {
+    marca: "extras-2026-12-18",
+    ordem: 2026121800,
+    soSeFaltar: true,
+    lugares: [
+      {
+        nome: "Tomolino", categorias: ["trad", "date"], comidas: ["pizza"],
+        descricao: "Pizzaria nova e charmosa (“a pizza que aprendi a fazer pros meus filhos”), com toldo vermelho e mesinhas na calçada. Inaugurou em 17/12/2026.",
+        bairro: "Dionísio Torres", horario: "Qua–Sex 18h–22h · Sáb–Dom 17h–22h", happyHour: null, precoMin: null, precoMax: null, dias: [0, 3, 4, 5, 6],
+        paraConhecer: true, cafeDaManha: false, anotacao: "",
+        observacao: "Rua Assis Chateaubriand, 35. Instagram @tomolinopizza. Fecha segunda e terça.",
+        buscaGoogle: "Tomolino Pizza, Dionísio Torres, Fortaleza",
+      },
+    ],
+  },
 ];
 // O lote "garante" reaproveita os lugares dos lotes de 15/12.
 EXTRAS.find((l) => l.marca === "garante-2026-12-15").lugares = EXTRAS
