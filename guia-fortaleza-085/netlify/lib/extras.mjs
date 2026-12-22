@@ -854,6 +854,21 @@ const EXTRAS = [
       },
     ],
   },
+  {
+    marca: "extras-2026-12-22-b",
+    ordem: 2026122210,
+    soSeFaltar: true,
+    lugares: [
+      {
+        nome: "Vannamei Varjota", categorias: ["trad", "date"], comidas: ["mar"],
+        descricao: "Restaurante com pátio charmoso: parede pink, muitas plantas, fonte de azulejos coloridos e mesas de madeira. Pelo nome (vannamei é um tipo de camarão), a pedida deve ser frutos do mar.",
+        bairro: "Varjota", horario: "", happyHour: null, precoMin: null, precoMax: null, dias: null,
+        paraConhecer: true, cafeDaManha: false, anotacao: "",
+        observacao: "Instagram @vannameivarjota. Não achei endereço nem cardápio na internet; confirme no Instagram.",
+        buscaGoogle: "Vannamei Varjota, Fortaleza",
+      },
+    ],
+  },
 ];
 // O lote "garante" reaproveita os lugares dos lotes de 15/12.
 EXTRAS.find((l) => l.marca === "garante-2026-12-15").lugares = EXTRAS
