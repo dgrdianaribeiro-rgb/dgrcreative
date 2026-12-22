@@ -839,6 +839,21 @@ const EXTRAS = [
       },
     ],
   },
+  {
+    marca: "extras-2026-12-22",
+    ordem: 2026122200,
+    soSeFaltar: true,
+    lugares: [
+      {
+        nome: "Quintal Vibes", categorias: ["bar", "festa"], comidas: ["espetinho", "petisco", "drinks"],
+        descricao: "Bar ao ar livre: gela, drinks, espetinho e petiscos, com shows ao vivo e noites de reggae direto do vinil.",
+        bairro: "A confirmar", horario: "", happyHour: null, precoMin: null, precoMax: null, dias: null,
+        paraConhecer: true, cafeDaManha: false, anotacao: "",
+        observacao: "Rua Capitão Gustavo, 3667. Couvert R$ 10. Instagram @quintal.vibes · WhatsApp (85) 99818-3630. Festas de sábado vão das 20h às 2h.",
+        buscaGoogle: "Quintal Vibes, Rua Capitão Gustavo 3667, Fortaleza",
+      },
+    ],
+  },
 ];
 // O lote "garante" reaproveita os lugares dos lotes de 15/12.
 EXTRAS.find((l) => l.marca === "garante-2026-12-15").lugares = EXTRAS
